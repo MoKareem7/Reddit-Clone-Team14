@@ -1,21 +1,22 @@
 import * as usersService from "./users.service.js";
+import { toPublicUser, toPrivateUser } from "./user.serializer.js";
 
 // GET /api/users/me   (requireAuth runs first)
-// Who is logged in? The frontend calls this when the page loads.
+// Your own account → includes email
 export async function getMe(req, res) {
-  res.json({ user: req.user });
+  res.json({ user: toPrivateUser(req.user) });
 }
 
 // GET /api/users/:id   (public)
-// View anyone's profile. :id can be a user id or a username.
+// Someone's profile → NO email
 export async function getUser(req, res) {
   const user = await usersService.getById(req.params.id);
-  res.json({ user });
+  res.json({ user: toPublicUser(user) });
 }
 
 // PATCH /api/users/me   (requireAuth runs first)
-// Edit your own profile. body: { bio?, avatarUrl? }
+// Your own account → includes email
 export async function updateMe(req, res) {
   const user = await usersService.updateProfile(req.user._id, req.body);
-  res.json({ user });
+  res.json({ user: toPrivateUser(user) });
 }
