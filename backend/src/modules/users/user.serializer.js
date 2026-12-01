@@ -1,7 +1,4 @@
-// Decides EXACTLY which user fields are sent to the frontend.
-// Never send a raw Mongoose document.
 
-// Safe for anyone to see (public profile, search results)
 export function toPublicUser(user) {
   return {
     id: String(user._id),
