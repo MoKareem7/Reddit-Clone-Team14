@@ -10,4 +10,4 @@ app.get("/", (req, res) => {
     res.send("Backend is running!");
 });
 
-export default app;1
+export default app;

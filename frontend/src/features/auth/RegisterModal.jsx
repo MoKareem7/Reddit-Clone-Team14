@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import "./auth.css";
 
-// Same rules as the backend, checked early so the user gets instant feedback.
+// Same rules as the backend (API contract), checked early for instant feedback.
 // The backend still checks everything — the frontend is never trusted alone.
 function validate({ email, username, password }) {
   const errors = {};
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     errors.email = "Please enter a valid email";
   }
-  if (!/^[A-Za-z0-9_-]{3,20}$/.test(username.trim())) {
-    errors.username = "3-20 characters: letters, numbers, - and _";
+  if (!/^[a-z0-9_]{3,25}$/.test(username.trim().toLowerCase())) {
+    errors.username = "3-25 characters: letters, numbers and _";
   }
   if (password.length < 8) {
     errors.password = "Password must be at least 8 characters";
@@ -26,13 +26,14 @@ export default function RegisterModal() {
   const [formError, setFormError] = useState(""); // errors not tied to one box
   const [submitting, setSubmitting] = useState(false);
 
+  // Close with the Esc key
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && closeAuthModal();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [closeAuthModal]);
 
-  // One change handler for all three inputs: update("email"), update("username")...
+  // One change handler for all three boxes: update("email"), update("username")...
   const update = (field) => (e) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
     setErrors((errs) => ({ ...errs, [field]: undefined }));
@@ -54,12 +55,13 @@ export default function RegisterModal() {
     try {
       await register({
         email: form.email.trim(),
-        username: form.username.trim(),
+        username: form.username.trim().toLowerCase(), // saved lowercase, per the contract
         password: form.password,
       }); // closes the popup on success
     } catch (err) {
-      // The backend tells us which box is wrong, e.g. { field: "username" } for "already taken"
-      if (err.details?.field) setErrors({ [err.details.field]: err.message });
+      // The backend sends details as an array: [{ field: "username", message: "..." }]
+      const first = err.details?.[0];
+      if (first?.field) setErrors({ [first.field]: first.message || err.message });
       else setFormError(err.message);
       setSubmitting(false);
     }
@@ -67,7 +69,7 @@ export default function RegisterModal() {
 
   const fields = [
     { name: "email", label: "Email", type: "email", autoComplete: "email" },
-    { name: "username", label: "Username", type: "text", autoComplete: "username", maxLength: 20 },
+    { name: "username", label: "Username", type: "text", autoComplete: "username", maxLength: 25 },
     { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
   ];
 

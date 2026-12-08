@@ -5,7 +5,7 @@ import "./auth.css";
 export default function LoginModal() {
   const { login, closeAuthModal, openRegister } = useAuth();
 
-  const [identifier, setIdentifier] = useState("");
+  const [identifier, setIdentifier] = useState(""); // email or username
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -22,9 +22,10 @@ export default function LoginModal() {
     setError("");
     setSubmitting(true);
     try {
-      await login({ identifier: identifier.trim(), password }); // closes the popup on success
+      // Contract: login body is { email, password }. A username also works (backend checks for "@").
+      await login({ email: identifier.trim(), password }); // closes the popup on success
     } catch (err) {
-      setError(err.message); // e.g. "Invalid username or password"
+      setError(err.message); // e.g. "Invalid email or password"
       setSubmitting(false);
     }
   }
