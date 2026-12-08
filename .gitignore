@@ -16,3 +16,7 @@ build/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Postman files and local configuration
+.postman
+postman/
