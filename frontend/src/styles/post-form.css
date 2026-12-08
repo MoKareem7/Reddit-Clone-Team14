@@ -1,0 +1,175 @@
+/* Post form */
+
+.post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    padding: 24px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 16px;
+}
+
+.post-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.post-form__field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Form inputs */
+
+.post-form__field input,
+.post-form__field select,
+.post-form__field textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
+    transition:
+        border-color 0.2s,
+        background 0.2s,
+        box-shadow 0.2s;
+}
+
+.post-form__field input:hover,
+.post-form__field select:hover,
+.post-form__field textarea:hover {
+    border-color: rgba(128, 128, 128, 0.8);
+}
+
+.post-form__field input:focus,
+.post-form__field select:focus,
+.post-form__field textarea:focus {
+    border-color: #ff4500;
+    box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.12);
+}
+
+.post-form__field input::placeholder,
+.post-form__field textarea::placeholder {
+    color: inherit;
+    opacity: 0.5;
+}
+
+.post-form__field textarea {
+    min-height: 200px;
+    resize: vertical;
+}
+
+/* Community dropdown */
+
+.post-form__field select {
+    cursor: pointer;
+    color-scheme: inherit;
+    background-color: transparent;
+}
+
+.post-form__field select option {
+    background-color: Canvas;
+    color: CanvasText;
+}
+
+/* Disabled fields */
+
+.post-form__field input:disabled,
+.post-form__field select:disabled,
+.post-form__field textarea:disabled {
+    background: rgba(128, 128, 128, 0.12);
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Character counters */
+
+.post-form__character-count {
+    align-self: flex-end;
+    font-size: 12px;
+    opacity: 0.65;
+}
+
+/* Validation and backend errors */
+
+.post-form__error {
+    padding: 12px 16px;
+    border: 1px solid rgba(229, 72, 77, 0.3);
+    border-radius: 10px;
+    background: rgba(229, 72, 77, 0.08);
+    color: #e5484d;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Submit actions */
+
+.post-form__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.post-form__submit {
+    min-width: 130px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 24px;
+    background: #d93900;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.post-form__submit:hover {
+    background: #b83200;
+}
+
+.post-form__submit:active {
+    background: #952900;
+}
+
+.post-form__submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .post-form {
+        padding: 16px;
+        gap: 18px;
+        border-radius: 12px;
+    }
+
+    .post-form__field input,
+    .post-form__field select,
+    .post-form__field textarea {
+        padding: 12px;
+        font-size: 16px;
+    }
+
+    .post-form__submit {
+        width: 100%;
+    }
+
+    .post-form__field textarea {
+        min-height: 160px;
+    }
+}

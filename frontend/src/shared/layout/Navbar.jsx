@@ -9,6 +9,8 @@ import {
 
 import ThemeToggle from "../ui/ThemeToggle";
 
+import { Link } from "react-router-dom";
+
 export default function Navbar({ onMenuClick }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -63,10 +65,13 @@ export default function Navbar({ onMenuClick }) {
           <Search />
         </button>
 
-        <a href="/posts/new" className="navbar__icon-btn">
-          <Plus />
-          <span>Create</span>
-        </a>
+        <Link
+            to="/posts/create"
+            className="navbar__create"
+        >
+            <span>+</span>
+            <span>Create</span>
+        </Link>
 
         <a
           href="/login"
