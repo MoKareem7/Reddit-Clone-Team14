@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import "./auth.css";
 
+
 export default function LoginModal() {
   const { login, closeAuthModal, openRegister } = useAuth();
 

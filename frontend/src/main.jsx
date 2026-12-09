@@ -1,7 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import "./index.css";                                   // keep your existing CSS imports
+
+// Styles: order matters (colours first, then base styles, then the layout)
+import "./styles/variables.css";
+import "./styles/global.css";
+import "./styles/layout.css";
+
 import App from "./App.jsx";
 import { AuthProvider } from "./features/auth/AuthContext";
 
