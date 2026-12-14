@@ -81,24 +81,24 @@ function UserMenu({ user }) {
   );
 }
 
-export default function Navbar({ onMenuClick }) {
+export default function Navbar({ onMenuClick, menuOpen }) {
   const { user, loading, openLogin } = useAuth();
 
   return (
     <header className="navbar">
-      <button className="menu-button" onClick={onMenuClick} aria-label="Open menu">
+      <button className="menu-button" onClick={onMenuClick} aria-label="Toggle menu" aria-expanded={menuOpen}>
         <Menu size={22} />
       </button>
 
       <Link to="/" className="brand">
-        <span className="brand-logo">r</span>
-        <span className="brand-name">reddit</span>
+        <span className="brand-logo">T</span>
+        <span className="brand-name">Team 14</span>
       </Link>
 
       {/* Search box: Member B */}
       <div className="search-box">
         <Search size={19} />
-        <input type="search" placeholder="Search Reddit" aria-label="Search Reddit" />
+        <input type="search" placeholder="Search (coming soon)" aria-label="Search" disabled />
       </div>
 
       {/* Right side: Member A */}
@@ -106,9 +106,9 @@ export default function Navbar({ onMenuClick }) {
         {loading ? null : user ? (
           // Logged in: Create button + avatar menu
           <>
-            <Link to="/create-post" className="create-button">
+            <Link to="/communities/create" className="create-button" aria-label="Create community">
               <Plus size={19} />
-              <span>Create</span>
+              <span>Create community</span>
             </Link>
             <UserMenu user={user} />
           </>

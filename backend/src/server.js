@@ -1,13 +1,19 @@
-import app from "./app.js";
 import dotenv from "dotenv";
-import mongoose from "mongoose";
+import { connectDB } from "./shared/config/db.js";
 
-dotenv.config();
+dotenv.config({ path: [".env.local", ".env"] });
+const port = process.env.PORT || 5000;
 
-await mongoose.connect(process.env.MONGO_URI);
+async function startServer() {
+  try {
+    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+    const { default: app } = await import("./app.js");
+    await connectDB();
+    app.listen(port, () => console.log(`Server running on port ${port}`));
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exitCode = 1;
+  }
+}
 
-console.log("MongoDB connected");
-
-app.listen(5000, () => {
-    console.log("Server running on port 5000");
-});
+startServer();
