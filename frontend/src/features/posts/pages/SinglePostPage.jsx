@@ -10,6 +10,7 @@ import PostActions from "../components/PostActions.jsx";
 
 import AISummary from "../../ai/components/AISummary.jsx";
 
+import PostImage from "../components/PostImage.jsx";
 
 export default function SinglePostPage({
     currentUser = null,
@@ -132,13 +133,11 @@ export default function SinglePostPage({
                 {/* Image */}
 
                 {post.imageUrl && (
-
-                    <img
-                        className="single-post__image"
-                        src={post.imageUrl}
-                        alt={`Image attached to ${post.title}`}
+                    <PostImage
+                        key={post.imageUrl}
+                        imageUrl={post.imageUrl}
+                        title={post.title}
                     />
-
                 )}
 
 

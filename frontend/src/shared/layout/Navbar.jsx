@@ -69,7 +69,7 @@ export default function Navbar({ onMenuClick }) {
             to="/posts/create"
             className="navbar__create"
         >
-            <span>+</span>
+            <span className="navbar__create-icon">+</span>
             <span>Create</span>
         </Link>
 

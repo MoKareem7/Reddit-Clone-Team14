@@ -41,3 +41,18 @@ export async function deletePost(postId) {
         method: "DELETE"
     });
 }
+
+// Upload a post image
+export async function uploadImage(file) {
+
+    const formData = new FormData();
+
+    formData.append("image", file);
+
+    const data = await apiClient("/posts/upload-image", {
+        method: "POST",
+        body: formData
+    });
+
+    return data.imageUrl;
+}

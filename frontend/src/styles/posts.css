@@ -378,6 +378,49 @@
     outline-offset: 4px;
 }
 
+/* Shared Reddit-style post image */
+
+.post-image {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 14px;
+    margin: 16px 0;
+    border: 1px solid rgba(128, 128, 128, 0.15);
+    background: rgba(128, 128, 128, 0.08);
+}
+
+.post-image__background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(35px) brightness(0.8);
+    transform: scale(1.2);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.post-image__main {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+    z-index: 1;
+}
+
+@media (max-width: 600px) {
+    .post-image__main {
+        max-height: 400px;
+    }
+}
+
 /* Responsive */
 
 @media (max-width: 600px) {

@@ -9,7 +9,22 @@ import * as aiController from "../ai/ai.controller.js";
 
 import { aiRateLimiter } from "../../shared/middleware/aiRateLimiter.js";
 
+import {
+    receiveImage,
+    uploadImage,
+    imageRateLimiter
+} from "./postImage.controller.js";
+
 const router = Router();
+
+// Post image upload
+router.post(
+    "/upload-image",
+    requireAuth,
+    imageRateLimiter,
+    receiveImage,
+    uploadImage
+);
 
 router.post("/", requireAuth, controller.createPost);
 

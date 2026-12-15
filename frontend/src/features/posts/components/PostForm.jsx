@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+
+import { uploadImage } from "../api/posts.api.js";
 
 export default function PostForm({
     initialValues = {},
@@ -19,7 +21,27 @@ export default function PostForm({
 
     const [validationError, setValidationError] =
         useState("");
+    
+    const [selectedImage, setSelectedImage] = useState(null);
 
+    const [previewUrl, setPreviewUrl] = useState("");
+
+    const [uploading, setUploading] = useState(false);
+
+    const fileInputRef = useRef(null);
+
+    const busy = submitting || uploading;
+
+    useEffect(() => {
+
+        return () => {
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+        };
+
+    }, [previewUrl]);
 
     // Handle input changes
     function handleChange(event) {
@@ -34,55 +56,119 @@ export default function PostForm({
         setValidationError("");
     }
 
+    function removeSelectedImage() {
 
-    // Handle form submission
-    function handleSubmit(event) {
+        setSelectedImage(null);
+        setPreviewUrl("");
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    }
+
+
+    function handleImageChange(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        setValidationError("");
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (file.type && !allowedTypes.includes(file.type)) {
+
+            removeSelectedImage();
+
+            setValidationError(
+                "Only JPG, PNG and WEBP images are allowed"
+            );
+
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            removeSelectedImage();
+
+            setValidationError(
+                "Image size cannot exceed 5 MB"
+            );
+
+            return;
+        }
+
+        setSelectedImage(file);
+
+        setPreviewUrl(URL.createObjectURL(file));
+    }
+
+
+    async function handleSubmit(event) {
 
         event.preventDefault();
 
-        if (submitting) {
-            return;
-        }
+        if (busy) return;
+
 
         const title = formData.title.trim();
+
         const content = formData.content.trim();
-        const imageUrl = formData.imageUrl.trim();
+
+        let imageUrl = formData.imageUrl.trim();
+
 
         // Validate community
         if (!isEdit && !formData.communityId) {
-            setValidationError(
-                "Please select a community"
-            );
+
+            setValidationError("Please select a community");
             return;
         }
+
 
         // Validate title
         if (title.length < 3 || title.length > 300) {
+
             setValidationError(
                 "Title must be between 3 and 300 characters"
             );
+
             return;
         }
 
-        // Validate content length
+
+        // Validate content
         if (content.length > 40000) {
+
             setValidationError(
                 "Content cannot exceed 40000 characters"
             );
+
             return;
         }
 
-        // Require text or an image
-        if (!content && !imageUrl) {
+
+        // Require content, an image URL or a selected file
+        if (!content && !imageUrl && !selectedImage) {
+
             setValidationError(
                 "A post must contain text or an image"
             );
+
             return;
         }
 
-        // Validate image URL
-        if (imageUrl) {
+
+        // Validate manually entered image URL
+        if (imageUrl && !selectedImage) {
+
             try {
+
                 const url = new URL(imageUrl);
 
                 if (
@@ -93,27 +179,58 @@ export default function PostForm({
                 }
 
             } catch {
+
                 setValidationError("Invalid image URL");
                 return;
             }
         }
 
+
         setValidationError("");
+        setUploading(true);
 
-        // Prepare submitted data
-        const data = {
-            title,
-            content,
-            imageUrl
-        };
 
-        // Community can only be set during creation
-        if (!isEdit) {
-            data.communityId = formData.communityId;
+        try {
+
+            // Upload the selected file first
+            if (selectedImage) {
+
+                imageUrl = await uploadImage(selectedImage);
+
+                // Remember uploaded URL in case post submission fails
+                setFormData(previous => ({
+                    ...previous,
+                    imageUrl
+                }));
+
+                removeSelectedImage();
+            }
+
+
+            // Prepare the normal post request
+            const data = {
+                title,
+                content,
+                imageUrl
+            };
+
+
+            if (!isEdit) {
+                data.communityId = formData.communityId;
+            }
+
+
+            // Call the existing Create or Edit page callback
+            await onSubmit(data);
+
+        } catch (error) {
+
+            setValidationError(error.message);
+
+        } finally {
+
+            setUploading(false);
         }
-
-        // Pass data to the parent component
-        onSubmit(data);
     }
 
 
@@ -151,7 +268,7 @@ export default function PostForm({
                         name="communityId"
                         value={formData.communityId}
                         onChange={handleChange}
-                        disabled={submitting}
+                        disabled={busy}
                     >
 
                         <option value="">
@@ -192,7 +309,7 @@ export default function PostForm({
                     value={formData.title}
                     onChange={handleChange}
                     maxLength={300}
-                    disabled={submitting}
+                    disabled={busy}
                     required
                 />
 
@@ -219,7 +336,7 @@ export default function PostForm({
                     onChange={handleChange}
                     maxLength={40000}
                     rows={8}
-                    disabled={submitting}
+                    disabled={busy}
                 />
 
                 <span className="post-form__character-count">
@@ -229,12 +346,89 @@ export default function PostForm({
             </div>
 
 
-            {/* Image URL */}
+            {/* Image selection */}
 
             <div className="post-form__field">
 
+                <label>Image (optional)</label>
+
+
+                <div className="post-form__upload">
+
+                    <span className="post-form__upload-icon">
+                        ＋
+                    </span>
+
+                    <p>Upload an image from your computer</p>
+
+                    <small>JPG, PNG or WEBP — Max 5 MB</small>
+
+                    <input
+                        ref={fileInputRef}
+                        id="postImage"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleImageChange}
+                        disabled={busy}
+                        className="post-form__file-input"
+                    />
+
+                    <button
+                        type="button"
+                        className="post-form__upload-button"
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={busy}
+                    >
+                        Choose image
+                    </button>
+
+                    {selectedImage && (
+                        <span className="post-form__filename">
+                            {selectedImage.name}
+                        </span>
+                    )}
+
+                </div>
+
+
+                {(previewUrl || formData.imageUrl) && (
+
+                    <div className="post-form__preview">
+
+                        <img
+                            src={previewUrl || formData.imageUrl}
+                            alt="Post image preview"
+                        />
+
+                        <button
+                            type="button"
+                            className="post-form__remove-image"
+                            disabled={busy}
+                            onClick={() => {
+
+                                removeSelectedImage();
+
+                                setFormData(previous => ({
+                                    ...previous,
+                                    imageUrl: ""
+                                }));
+                            }}
+                        >
+                            Remove image
+                        </button>
+
+                    </div>
+
+                )}
+
+
+                <div className="post-form__separator">
+                    <span>OR</span>
+                </div>
+
+
                 <label htmlFor="imageUrl">
-                    Image URL (optional)
+                    Paste an image URL
                 </label>
 
                 <input
@@ -244,7 +438,7 @@ export default function PostForm({
                     placeholder="https://example.com/image.jpg"
                     value={formData.imageUrl}
                     onChange={handleChange}
-                    disabled={submitting}
+                    disabled={busy || Boolean(selectedImage)}
                 />
 
             </div>
@@ -263,7 +457,6 @@ export default function PostForm({
 
             )}
 
-
             {/* Submit button */}
 
             <div className="post-form__actions">
@@ -271,15 +464,15 @@ export default function PostForm({
                 <button
                     type="submit"
                     className="post-form__submit"
-                    disabled={submitting}
+                    disabled={busy}
                 >
-
-                    {submitting
-                        ? "Please wait..."
-                        : isEdit
-                            ? "Save changes"
-                            : "Publish post"}
-
+                    {uploading && selectedImage
+                        ? "Uploading image..."
+                        : busy
+                            ? "Please wait..."
+                            : isEdit
+                                ? "Save changes"
+                                : "Publish post"}
                 </button>
 
             </div>

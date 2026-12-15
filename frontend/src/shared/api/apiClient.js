@@ -24,10 +24,13 @@ export async function apiClient(path, options = {}) {
     };
 
     // 3. Add the body if provided
-    if (body !== undefined) {
+    if (body instanceof FormData) {
 
-        config.headers["Content-Type"] =
-            "application/json";
+        config.body = body;
+
+    } else if (body !== undefined) {
+
+        config.headers["Content-Type"] = "application/json";
 
         config.body = JSON.stringify(body);
     }

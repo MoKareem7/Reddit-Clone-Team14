@@ -8,6 +8,8 @@ import {
 
 import "../posts.css";
 import PostActionsMenu from "./PostActionsMenu";
+
+import PostImage from "./PostImage.jsx";
 export default function PostCard({
     post,
     onEdit,
@@ -95,11 +97,10 @@ export default function PostCard({
 
             {/* Optional post image */}
             {post.imageUrl && (
-                <img
-                    className="post-card__image"
-                    src={post.imageUrl}
-                    alt="Post attachment"
-                    loading="lazy"
+                <PostImage
+                    key={post.imageUrl}
+                    imageUrl={post.imageUrl}
+                    title={post.title}
                 />
             )}
 
