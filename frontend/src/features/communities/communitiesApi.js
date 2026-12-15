@@ -1,0 +1,16 @@
+import { api } from "../../shared/api/client.js";
+
+export const createCommunity = (data) => api.post("/communities", data);
+
+export function getCommunities({ page = 1, limit = 10 } = {}) {
+  const query = new URLSearchParams({ page, limit });
+  return api.get(`/communities?${query}`);
+}
+
+export const getCommunityById = (id) => api.get(`/communities/${encodeURIComponent(id)}`);
+
+export const getJoinedCommunities = () => api.get("/users/me/communities");
+
+export const joinCommunity = (id) => api.post(`/communities/${encodeURIComponent(id)}/join`);
+
+export const leaveCommunity = (id) => api.delete(`/communities/${encodeURIComponent(id)}/join`);

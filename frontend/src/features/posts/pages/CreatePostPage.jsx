@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import {
+    useNavigate,
+    Link,
+    useSearchParams
+} from "react-router-dom";
+
+import { useAuth } from "../../auth/AuthContext";
 
 import PostForm from "../components/PostForm.jsx";
 import { createPost } from "../api/posts.api.js";
@@ -11,6 +17,18 @@ export default function CreatePostPage({
     communitiesError = ""
 }) {
     const navigate = useNavigate();
+    const { openLogin } = useAuth();
+
+    const [searchParams] = useSearchParams();
+
+    const requestedCommunityId =
+        searchParams.get("communityId");
+
+    const selectedCommunityId = communities.some(
+        community => community.id === requestedCommunityId
+    )
+        ? requestedCommunityId
+        : "";
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
@@ -47,12 +65,13 @@ export default function CreatePostPage({
                         something with your community.
                     </p>
 
-                    <Link
-                        to="/login"
+                    <button
+                        type="button"
+                        onClick={openLogin}
                         className="post-page__primary-link"
                     >
                         Log in
-                    </Link>
+                    </button>
                 </div>
             </section>
         );
@@ -73,7 +92,11 @@ export default function CreatePostPage({
                 </div>
 
                 <Link
-                    to="/"
+                    to={
+                        selectedCommunityId
+                            ? `/communities/${selectedCommunityId}`
+                            : "/"
+                    }
                     className="post-page__cancel"
                 >
                     Cancel
@@ -115,6 +138,10 @@ export default function CreatePostPage({
             ) : (
 
                 <PostForm
+                    key={requestedCommunityId ?? "default"}
+                    initialValues={{
+                        communityId: selectedCommunityId
+                    }}
                     communities={communities}
                     onSubmit={handleCreate}
                     submitting={submitting}

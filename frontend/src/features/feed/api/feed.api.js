@@ -1,9 +1,8 @@
+import { apiClient } from "../../../shared/api/apiClient";
 
-const API_URL =
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000/api";
 
-// Shared request function
+// ==================== SHARED FEED REQUEST ====================
+
 async function fetchFeed(
     endpoint,
     {
@@ -13,39 +12,32 @@ async function fetchFeed(
         signal
     } = {}
 ) {
+
     const params = new URLSearchParams({
         sort,
         page: String(page),
         limit: String(limit)
     });
 
-    const response = await fetch(
-        `${API_URL}${endpoint}?${params}`,
+    return apiClient(
+        `${endpoint}?${params}`,
         {
             method: "GET",
-            credentials: "include",
             signal
         }
     );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(
-            data.error?.message ||
-            "Failed to fetch posts"
-        );
-    }
-
-    return data;
 }
 
-// Home Feed
+
+// ==================== HOME FEED ====================
+
 export function getHomeFeed(options = {}) {
     return fetchFeed("/feed", options);
 }
 
-// Community Feed
+
+// ==================== COMMUNITY FEED ====================
+
 export function getCommunityFeed(
     communityId,
     options = {}
@@ -56,7 +48,9 @@ export function getCommunityFeed(
     );
 }
 
-// User Profile Feed
+
+// ==================== USER PROFILE FEED ====================
+
 export function getUserFeed(
     userId,
     options = {}

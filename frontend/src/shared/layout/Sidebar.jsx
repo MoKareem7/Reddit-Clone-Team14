@@ -1,90 +1,33 @@
+import { House, Users, PlusCircle, Hash } from "lucide-react";
+import { NavLink } from "react-router-dom";
 
-import { useState } from "react";
-import {
-  House,
-  Users,
-  PlusCircle,
-  Hash,
-  ChevronDown
-} from "lucide-react";
+const itemClass = ({ isActive }) => "sidebar-link" + (isActive ? " active" : "");
 
-export default function Sidebar({
-  communities = [],
-  isOpen = false,
-  onNavigate
-}) {
-  const [communitiesOpen, setCommunitiesOpen] = useState(true);
-
+export default function Sidebar({ communities = [], communityError, onNavigate }) {
   return (
-    <aside className={`sidebar ${isOpen ? "sidebar--open" : ""}`}>
-      <nav className="sidebar__nav" aria-label="Main navigation">
-
-        {/* Home */}
-        <a
-          href="/"
-          className="sidebar__item sidebar__item--active"
-          onClick={onNavigate}
-        >
-          <House className="sidebar__item-icon" />
-          <span className="sidebar__item-label">Home</span>
-        </a>
-
-        {/* Communities */}
-        <a
-          href="/communities"
-          className="sidebar__item"
-          onClick={onNavigate}
-        >
-          <Users className="sidebar__item-icon" />
-          <span className="sidebar__item-label">Communities</span>
-        </a>
-
-        <hr className="sidebar__divider" />
-
-        {/* Your Communities */}
-        <section className={`sidebar__section ${communitiesOpen ? "" : "sidebar__section--collapsed"}`}>
-
-          <button
-            type="button"
-            className="sidebar__section-header"
-            onClick={() => setCommunitiesOpen(!communitiesOpen)}
-            aria-expanded={communitiesOpen}
-          >
-            <span className="sidebar__section-title">
-              Your Communities
-            </span>
-
-            <ChevronDown className="sidebar__section-chevron" />
-          </button>
-
-          <div className="sidebar__section-list">
-            <a
-              href="/communities/create"
-              className="sidebar__item"
-              onClick={onNavigate}
-            >
-              <PlusCircle className="sidebar__item-icon" />
-              <span className="sidebar__item-label">
-                Create Community
-              </span>
-            </a>
-
-            {communities.map((community) => (
-              <a
-                key={community.id}
-                href={`/communities/${community.id}`}
-                className="sidebar__item"
-                onClick={onNavigate}
-              >
-                <Hash className="sidebar__item-icon" />
-                <span className="sidebar__item-label">
-                  r/{community.name}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-      </nav>
-    </aside>
+    <nav className="sidebar-navigation" aria-label="Main navigation">
+      <NavLink to="/" end className={itemClass} onClick={onNavigate}>
+        <House size={20} /><span>Home</span>
+      </NavLink>
+      <NavLink to="/communities" end className={itemClass} onClick={onNavigate}>
+        <Users size={20} /><span>Communities</span>
+      </NavLink>
+      <hr />
+      <section>
+        <h2 className="sidebar-heading">Your communities</h2>
+        {communityError && <p className="sidebar-heading" role="alert">{communityError}</p>}
+        <div>
+          {communities.map(community => (
+            <NavLink key={community.id} to={`/communities/${community.id}`} className={itemClass} onClick={onNavigate}>
+              {community.iconUrl ? <img src={community.iconUrl} alt="" width={20} height={20} style={{ objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} /> : <Hash size={20} />}
+              <span>r/{community.name}</span>
+            </NavLink>
+          ))}
+          <NavLink to="/communities/create" className={itemClass} onClick={onNavigate}>
+            <PlusCircle size={20} /><span>Create Community</span>
+          </NavLink>
+        </div>
+      </section>
+    </nav>
   );
 }

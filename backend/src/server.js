@@ -1,17 +1,19 @@
-import "dotenv/config";
-import app from "./app.js";
+import dotenv from "dotenv";
 import { connectDB } from "./shared/config/db.js";
 
-const PORT = process.env.PORT || 5000;
+dotenv.config({ path: [".env.local", ".env"] });
+const port = process.env.PORT || 5000;
 
-try {
+async function startServer() {
+  try {
+    if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is required");
+    const { default: app } = await import("./app.js");
     await connectDB();
-
-    app.listen(PORT, () => {
-        console.log(`Server running on port ${PORT}`);
-    });
-
-} catch (error) {
-    console.error("Connection failed:", error.message);
-    process.exit(1);
+    app.listen(port, () => console.log(`Server running on port ${port}`));
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exitCode = 1;
+  }
 }
+
+startServer();

@@ -1,101 +1,300 @@
+// ==================== SHARED IMPORTS ====================
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import {
-  Search,
-  Plus,
-  Menu,
-  CircleUserRound
+    Search,
+    Plus,
+    Menu,
+    User,
+    LogOut
 } from "lucide-react";
 
 import ThemeToggle from "../ui/ThemeToggle";
 
-import { Link } from "react-router-dom";
 
-export default function Navbar({ onMenuClick }) {
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+// ==================== TEAM 1 - AUTH IMPORTS ====================
 
-  return (
-    <header className={`navbar ${searchOpen ? "navbar--search-open" : ""}`}>
+import { useAuth } from "../../features/auth/AuthContext";
+import "../../features/auth/auth.css";
 
-      {/* Left: menu and logo */}
-      <div className="navbar__left">
-        <button
-          type="button"
-          className="navbar__menu-btn"
-          onClick={onMenuClick}
-          aria-label="Open sidebar"
+
+// ==================== USER AVATAR ====================
+
+function Avatar({ user, size = 32 }) {
+
+    if (user.avatarUrl) {
+
+        return (
+            <img
+                src={user.avatarUrl}
+                alt=""
+                className="nav-avatar"
+                style={{ width: size, height: size }}
+            />
+        );
+    }
+
+    return (
+        <span
+            className="nav-avatar nav-avatar--letter"
+            style={{ width: size, height: size }}
+            aria-hidden="true"
         >
-          <Menu />
-        </button>
+            {user.username[0].toUpperCase()}
+        </span>
+    );
+}
 
-        <a href="/" className="navbar__logo">
-          <svg className="navbar__logo-icon" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="16" fill="currentColor" />
-            <text x="16" y="23" textAnchor="middle" fontSize="23" fontWeight="bold" fill="white">r</text>
-          </svg>
-          <span className="navbar__logo-text">reddit</span>
-        </a>
-      </div>
 
-      {/* Center: search */}
-      <form
-        className="navbar__search"
-        role="search"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <Search className="navbar__search-icon" />
+// ==================== USER MENU ====================
 
-        <input
-          className="navbar__search-input"
-          type="search"
-          placeholder="Search Reddit"
-          aria-label="Search Reddit"
-        />
-      </form>
+function UserMenu({ user }) {
 
-      {/* Right: buttons */}
-      <div className="navbar__right">
-        <button
-          type="button"
-          className="navbar__search-toggle"
-          aria-label="Toggle search"
-          onClick={() => setSearchOpen(!searchOpen)}
-        >
-          <Search />
-        </button>
+    const { logout } = useAuth();
 
-        <Link
-            to="/posts/create"
-            className="navbar__create"
-        >
-            <span className="navbar__create-icon">+</span>
-            <span>Create</span>
-        </Link>
+    const navigate = useNavigate();
 
-        <a
-          href="/login"
-          className="navbar__btn navbar__btn--primary"
-        >
-          Log In
-        </a>
+    const [open, setOpen] = useState(false);
 
-        <button
-          type="button"
-          className="navbar__user"
-          onClick={() => setUserMenuOpen(!userMenuOpen)}
-          aria-label="User menu"
-          aria-expanded={userMenuOpen}
-        >
-          <CircleUserRound className="navbar__avatar" />
-        </button>
+    const menuRef = useRef(null);
 
-        {userMenuOpen && (
-          <div className="navbar__dropdown">
-            <ThemeToggle />
-          </div>
-        )}
-      </div>
-    </header>
-  );
+
+    // Close menu when clicking outside or pressing Escape
+    useEffect(() => {
+
+        if (!open) return;
+
+        const onClick = event => {
+
+            if (!menuRef.current?.contains(event.target)) {
+                setOpen(false);
+            }
+        };
+
+        const onKey = event => {
+
+            if (event.key === "Escape") {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", onClick);
+        document.addEventListener("keydown", onKey);
+
+        return () => {
+
+            document.removeEventListener("mousedown", onClick);
+            document.removeEventListener("keydown", onKey);
+        };
+
+    }, [open]);
+
+
+    async function handleLogout() {
+
+        setOpen(false);
+
+        await logout();
+
+        navigate("/");
+    }
+
+
+    return (
+
+        <div className="user-menu" ref={menuRef}>
+
+            <button
+                type="button"
+                className="user-menu__button"
+                aria-label="Open profile menu"
+                aria-expanded={open}
+                onClick={() => setOpen(previous => !previous)}
+            >
+                <Avatar user={user} />
+            </button>
+
+
+            {open && (
+
+                <div className="user-menu__dropdown" role="menu">
+
+                    {/* View Profile */}
+
+                    <Link
+                        to={`/user/${user.username}`}
+                        className="user-menu__item"
+                        role="menuitem"
+                        onClick={() => setOpen(false)}
+                    >
+
+                        <Avatar user={user} size={32} />
+
+                        <span className="user-menu__text">
+                            <span>View Profile</span>
+                            <small>u/{user.username}</small>
+                        </span>
+
+                    </Link>
+
+
+                    <hr className="user-menu__divider" />
+
+
+                    {/* Theme Toggle */}
+
+                    <ThemeToggle />
+
+
+                    <hr className="user-menu__divider" />
+
+
+                    {/* Logout */}
+
+                    <button
+                        type="button"
+                        className="user-menu__item"
+                        role="menuitem"
+                        onClick={handleLogout}
+                    >
+                        <LogOut size={20} />
+                        <span>Log Out</span>
+                    </button>
+
+                </div>
+
+            )}
+
+        </div>
+
+    );
+}
+
+
+// ==================== SHARED NAVBAR ====================
+
+export default function Navbar({ onMenuClick, menuOpen }) {
+
+    const {
+        user,
+        loading,
+        openLogin
+    } = useAuth();
+
+
+    return (
+
+        <header className="navbar">
+
+            {/* ==================== SIDEBAR TOGGLE ==================== */}
+
+            <button
+                type="button"
+                className="menu-button"
+                onClick={onMenuClick}
+                aria-label="Toggle menu"
+                aria-expanded={menuOpen}
+            >
+                <Menu size={22} />
+            </button>
+
+
+            {/* ==================== BRAND ==================== */}
+
+            <Link to="/" className="brand">
+
+                <span className="brand-logo">T</span>
+
+                <span className="brand-name">
+                    Team 14
+                </span>
+
+            </Link>
+
+
+            {/* ==================== SEARCH ==================== */}
+
+            <div className="search-box">
+
+                <Search size={19} />
+
+                <input
+                    type="search"
+                    placeholder="Search (coming soon)"
+                    aria-label="Search"
+                    disabled
+                />
+
+            </div>
+
+
+            {/* ==================== NAVBAR ACTIONS ==================== */}
+
+            <div className="navbar-actions">
+
+                {loading ? null : user ? (
+
+                    <>
+
+                        {/* TEAM 2 - CREATE POST */}
+
+                        <Link
+                            to="/posts/create"
+                            className="create-button"
+                            aria-label="Create post"
+                        >
+                            <Plus size={19} />
+                            <span>Create post</span>
+                        </Link>
+
+
+                        {/* TEAM 1 - CREATE COMMUNITY */}
+
+                        <Link
+                            to="/communities/create"
+                            className="create-button"
+                            aria-label="Create community"
+                        >
+                            <Plus size={19} />
+                            <span>Create community</span>
+                        </Link>
+
+
+                        {/* TEAM 1 - USER MENU */}
+
+                        <UserMenu user={user} />
+
+                    </>
+
+                ) : (
+
+                    <>
+
+                        {/* GUEST THEME TOGGLE */}
+
+                        <ThemeToggle />
+
+
+                        {/* TEAM 1 - LOGIN */}
+
+                        <button
+                            type="button"
+                            className="login-button"
+                            onClick={openLogin}
+                        >
+                            <User size={18} />
+                            <span>Log In</span>
+                        </button>
+
+                    </>
+
+                )}
+
+            </div>
+
+        </header>
+
+    );
 }

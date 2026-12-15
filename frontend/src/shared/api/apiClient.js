@@ -1,11 +1,13 @@
-const BASE_URL =
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000/api";
+// ==================== SHARED API CONFIGURATION ====================
 
+const BASE_URL =
+    import.meta.env.VITE_API_URL || "/api";
+
+
+// ==================== SHARED API CLIENT ====================
 
 export async function apiClient(path, options = {}) {
 
-    // 1. Extract request options
     const {
         method = "GET",
         body,
@@ -13,35 +15,47 @@ export async function apiClient(path, options = {}) {
         ...rest
     } = options;
 
-    // 2. Prepare the request
+
+    // Prepare request configuration
     const config = {
         ...rest,
         method,
         credentials: "include",
-        headers: {
-            ...headers
-        }
+        headers: new Headers(headers)
     };
 
-    // 3. Add the body if provided
+
+    // ==================== REQUEST BODY ====================
+
     if (body instanceof FormData) {
+
+        // Let the browser generate the multipart boundary
+        config.headers.delete("Content-Type");
 
         config.body = body;
 
     } else if (body !== undefined) {
 
-        config.headers["Content-Type"] = "application/json";
+        config.headers.set(
+            "Content-Type",
+            "application/json"
+        );
 
         config.body = JSON.stringify(body);
     }
 
+
+    // ==================== SEND REQUEST ====================
+
     let response;
 
     try {
+
         response = await fetch(
             `${BASE_URL}${path}`,
             config
         );
+
     } catch (error) {
 
         if (error.name === "AbortError") {
@@ -52,15 +66,23 @@ export async function apiClient(path, options = {}) {
             "Unable to connect to the server"
         );
     }
-    // 5. Handle responses without a body
+
+
+    // ==================== EMPTY RESPONSE ====================
+
     if (response.status === 204) {
         return null;
     }
 
+
+    // ==================== PARSE RESPONSE ====================
+
     let data;
 
     try {
+
         data = await response.json();
+
     } catch (error) {
 
         if (error.name === "AbortError") {
@@ -68,28 +90,33 @@ export async function apiClient(path, options = {}) {
         }
 
         const responseError = new Error(
-            "Invalid response from the server"
+            response.ok
+                ? "Invalid response from the server"
+                : "Request failed"
         );
 
         responseError.status = response.status;
+        responseError.details = [];
 
         throw responseError;
     }
 
-    // 7. Handle unsuccessful requests
+
+    // ==================== ERROR HANDLING ====================
+
     if (!response.ok) {
 
         const error = new Error(
-            data.error?.message || "Request failed"
+            data?.error?.message || "Request failed"
         );
 
         error.status = response.status;
-        error.code = data.error?.code;
-        error.details = data.error?.details;
+        error.code = data?.error?.code;
+        error.details = data?.error?.details || [];
 
         throw error;
     }
 
-    // 8. Return the response data
+
     return data;
 }

@@ -1,54 +1,66 @@
-
 import mongoose from "mongoose";
 
+const textField = {
+    type: String,
+    cast: false,
+    trim: true
+};
+
+const optionalTextField = {
+    ...textField,
+    allowNull: false,
+    default: ""
+};
+
 const communitySchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      lowercase: true,
-      minlength: 3,
-      maxlength: 30,
-      match: /^[a-z0-9_]+$/
-    },
+    {
+        name: {
+            ...textField,
+            required: true,
+            lowercase: true,
+            minlength: 3,
+            maxlength: 30,
+            match: /^[a-z0-9_]+$/,
+            unique: true
+        },
 
-    description: {
-      type: String,
-      trim: true,
-      default: "",
-      maxlength: 500
-    },
+        description: {
+            ...optionalTextField,
+            maxlength: 500
+        },
 
-    creatorId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
-    },
+        creatorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+            immutable: true
+        },
 
-    iconUrl: {
-      type: String,
-      default: ""
-    },
+        iconUrl: {
+            ...optionalTextField
+        },
 
-    bannerUrl: {
-      type: String,
-      default: ""
+        bannerUrl: {
+            ...optionalTextField
+        }
+    },
+    {
+        timestamps: true
     }
-  },
-  {
-    timestamps: true
-  }
 );
 
+
 // Find communities created by a particular user
-communitySchema.index({ creatorId: 1, createdAt: -1 });
+communitySchema.index({
+    creatorId: 1,
+    createdAt: -1
+});
+
 
 const Community = mongoose.model(
-  "Community",
-  communitySchema,
-  "communities"
+    "Community",
+    communitySchema,
+    "communities"
 );
 
 export default Community;

@@ -19,7 +19,8 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      lowercase: true
+      lowercase: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please enter a valid email"]
     },
 
     passwordHash: {
@@ -44,7 +45,11 @@ const userSchema = new mongoose.Schema(
 
     avatarUrl: {
       type: String,
-      default: ""
+      default: "",
+      validate: {
+        validator: (value) => value === "" || /^https?:\/\/\S+$/i.test(value),
+        message: "Avatar must be an http(s) URL"
+      }
     }
   },
   {

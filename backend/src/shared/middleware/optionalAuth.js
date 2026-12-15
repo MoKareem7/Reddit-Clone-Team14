@@ -18,6 +18,7 @@ export async function optionalAuth(req, res, next) {
 
         // Allow anonymous access
         req.user = null;
+
         return next();
     }
 

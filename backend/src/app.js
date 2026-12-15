@@ -1,17 +1,28 @@
+// ==================== SHARED IMPORTS ====================
+
 import express from "express";
 import cors from "cors";
-
-
-// ==================== POST IMPORTS ====================
-
 import cookieParser from "cookie-parser";
+
+import {
+    errorHandler,
+    notFound
+} from "./shared/middleware/errorHandler.js";
+
+
+// ==================== TEAM 1 IMPORTS ====================
+
+import authRoutes from "./modules/auth/auth.routes.js";
+import usersRoutes from "./modules/users/users.routes.js";
+import communitiesRoutes from "./modules/communities/communities.routes.js";
+
+
+// ==================== TEAM 2 - POST IMPORTS ====================
+
 import postsRouter from "./modules/posts/posts.routes.js";
 
-import { AppError } from "./shared/utils/AppError.js";
-import { errorHandler } from "./shared/middleware/errorHandler.js";
 
-
-// ==================== FEED IMPORTS ====================
+// ==================== TEAM 2 - FEED IMPORTS ====================
 
 import feedRoutes from "./modules/feed/feed.routes.js";
 
@@ -21,19 +32,19 @@ import feedRoutes from "./modules/feed/feed.routes.js";
 const app = express();
 
 app.use(cors({
-    origin: process.env.CLIENT_URL,
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
     credentials: true
 }));
 
 app.use(express.json());
-
-
-// ==================== POST MIDDLEWARE ====================
-
 app.use(cookieParser());
 
 
 // ==================== SHARED HEALTH CHECK ====================
+
+app.get("/", (req, res) => {
+    res.send("Backend is running!");
+});
 
 app.get("/api/health", (req, res) => {
     res.json({
@@ -42,61 +53,26 @@ app.get("/api/health", (req, res) => {
 });
 
 
-// ==================== POST ROUTES ====================
+// ==================== TEAM 1 ROUTES ====================
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/communities", communitiesRoutes);
+
+
+// ==================== TEAM 2 - POST ROUTES ====================
 
 app.use("/api/posts", postsRouter);
 
 
-// ==================== FEED ROUTES ====================
+// ==================== TEAM 2 - FEED ROUTES ====================
 
 app.use("/api", feedRoutes);
 
 
-// ==================== FEED ERROR HANDLER ====================
+// ==================== SHARED ERROR HANDLING ====================
 
-// Temporary feed-specific error handler
-app.use(
-    ["/api/feed", "/api/communities/:id/posts", "/api/users/:id/posts"],
-    (error, req, res, next) => {
-
-        if (res.headersSent) {
-            return next(error);
-        }
-
-        const status = error.statusCode ?? error.status;
-
-        if (status === 400) {
-            return res.status(400).json({
-                error: {
-                    code: "VALIDATION_ERROR",
-                    message: error.message
-                }
-            });
-        }
-
-        if (status === 404) {
-            return res.status(404).json({
-                error: {
-                    code: "NOT_FOUND",
-                    message: error.message
-                }
-            });
-        }
-
-        return next(error);
-    }
-);
-
-
-// ==================== POST ERROR HANDLING ====================
-
-// Handle nonexistent endpoints
-app.use((req, res, next) => {
-    next(new AppError(404, "Endpoint not found"));
-});
-
-
-// Global error handler
+app.use(notFound);
 app.use(errorHandler);
 
 
