@@ -4,7 +4,7 @@ import { createServer } from 'vite'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core')
-const server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+const server = await createServer({ define: { 'import.meta.env.VITE_API_URL': JSON.stringify('/api') }, server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 let browser
 try {
@@ -14,24 +14,31 @@ try {
   let failLoad = true, failWrite = true, conflict = false, hold = false, release
   function add(content, parentCommentId = null, authorId = 'user') {
     const now = new Date().toISOString()
-    const item = { _id: String(records.length + 1), postId: 'a', authorId, content, parentCommentId, createdAt: now, updatedAt: now }
+    const item = { id: String(records.length + 1), status: 'active', postId: 'a', authorId, content, parentCommentId, createdAt: now, updatedAt: now }
     records.push(item)
     return item
   }
-  function tree(parent = null) {
-    return records.filter(r => r.parentCommentId === parent).map(r => ({ ...r, replies: tree(r._id) }))
+  function serialize(row) {
+    const active = row.status === 'active'
+    const owns = active && row.authorId === 'user'
+    return { ...row, authorId: active ? row.authorId : null,
+      author: active ? { id: row.authorId, username: row.authorId, displayName: '', avatarUrl: '' } : null,
+      canEdit: owns, canDelete: owns, canModerate: active }
+  }
+  function count() {
+    return records.filter(row => row.status === 'active').length
   }
   await page.route('https://fonts.googleapis.com/**', route => route.abort())
   await page.route('**/api/**', async route => {
     const req = route.request()
-    const [, , resource, id, operation] = new URL(req.url()).pathname.split('/')
+    const [, , resource, id] = new URL(req.url()).pathname.split('/')
     if (req.method() === 'GET') {
       if (hold || failLoad) await new Promise(resolve => { release = resolve })
       if (failLoad) {
         failLoad = false
         return route.fulfill({ status: 500 })
       }
-      return route.fulfill({ json: id === 'a' ? tree() : [] })
+      return route.fulfill({ json: { comments: id === 'a' ? records.map(serialize) : [] } })
     }
     if (failWrite) {
       failWrite = false
@@ -39,16 +46,21 @@ try {
     }
     const body = req.postDataJSON()
     if (req.method() === 'POST') {
-      return route.fulfill({ status: 201, json: add(body.content, resource === 'posts' ? null : id) })
+      return route.fulfill({ status: 201, json: { comment: serialize(add(body.content, resource === 'posts' ? null : id)), commentCount: count() } })
     }
-    const row = records.find(r => r._id === id)
-    if (conflict || req.method() === 'DELETE' || operation === 'moderation') {
-      row.content = null
-      row.status = !conflict && req.method() === 'DELETE' ? 'deleted' : 'removed'
-      if (conflict) { conflict = false; return route.fulfill({ status: 409 }) }
-      if (operation) assert.deepEqual(body, { removed: true })
-    } else row.content = body.content
-    return route.fulfill({ json: row })
+    const row = records.find(record => record.id === id)
+    if (req.method() === 'DELETE') {
+      row.status = conflict || row.authorId !== 'user' ? 'removed' : 'deleted'
+      row.content = '[' + row.status + ']'
+      if (conflict) {
+        conflict = false
+        return route.fulfill({ status: 404 })
+      }
+      return route.fulfill({ json: { comment: serialize(row), commentCount: count() } })
+    }
+    assert.equal(req.method(), 'PATCH')
+    row.content = body.content
+    return route.fulfill({ json: { comment: serialize(row) } })
   })
   const button = name => page.getByRole('button', { name, exact: true })
   const text = value => page.getByText(value, { exact: true })
@@ -84,7 +96,11 @@ try {
   await article('Child').getByText('Edit').click()
   await page.getByLabel('Edit comment').fill('Edited')
   await button('Save changes').click()
-  await article('Edited').getByText('Remove').click()
+  await article('Edited').waitFor()
+  add('Other user comment', null, 'other')
+  await button('Switch viewer').click()
+  await button('Sign in to comment').click()
+  await article('Other user comment').getByText('Remove').click()
   await text('[removed]').waitFor()
   await article('<b>First</b>').getByText('Delete').click()
   await text('[deleted]').waitFor()
@@ -117,4 +133,3 @@ try {
   await browser?.close()
   await server.close()
 }
-

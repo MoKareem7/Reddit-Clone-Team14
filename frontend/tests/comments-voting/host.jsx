@@ -15,10 +15,10 @@ export default function Host() {
     <button onClick={() => { location.hash = detail ? 'feed' : 'detail'; setDetail(!detail) }}>
       {detail ? 'Feed' : 'Post detail'}
     </button>
-    <VoteButtons {...post} signedIn={!!initial.viewerId}
+    <VoteButtons {...post} token={initial.token} signedIn={!!initial.viewerId}
       onVoteChange={vote => setPosts(current => ({ ...current, [vote.postId]: vote }))} />
     {detail && <CommentsSection postId={post.postId} viewerId={initial.viewerId}
-      canModerate={initial.canModerate} getAuthorName={id => initial.names[id]} />}
+      token={initial.token} />}
   </>
 }
 createRoot(document.getElementById('root')).render(<Host />)

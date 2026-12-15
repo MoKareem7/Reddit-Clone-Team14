@@ -12,7 +12,7 @@ export default function Preview() {
     <button onClick={() => setPost(post === 'a' ? 'b' : 'a')}>Switch post</button>
     <button onClick={() => setSigned(!signed)}>Switch viewer</button>
     <button onClick={() => { document.documentElement.dataset.theme = 'dark' }}>Dark theme</button>
-    <CommentsSection postId={post} viewerId={signed ? 'user' : null} canModerate={signed}
+    <CommentsSection postId={post} viewerId={signed ? 'user' : null}
       onSignIn={() => setSigned(true)} />
   </main>
 }

@@ -1,7 +1,14 @@
-# Post detail integration
+# Comments integration
 
-Render CommentsSection with postId (string), viewerId (verified user ID string or null), canModerate (boolean for this post’s community), and onSignIn (opens host authentication). The backend checks permissions on every mutation.
+Pass postId, viewerId (null for guests), optional token, onSignIn and onCommentCountChange to CommentsSection. The component builds the thread from comments using parentCommentId and reads permission flags from each row. Requests default to http://localhost:5000/api and support VITE_API_URL.
 
-The default request uses same-origin fetch. To use an authenticated shared client, pass a stable request(path, method, body, signal) function. Return parsed JSON, forward the optional AbortSignal, and reject errors with a numeric status. A 401 triggers sign-in and a 409 refreshes the tree.
+## Browser checks
 
-The host entry loads variables.css, global.css, and layout.css. Pass getAuthorName(authorId) to look up names from shared user state. Missing names fall back to the author ID. The isolated preview imports these styles. From frontend, run node src/features/comments/check-preview.mjs with playwright-core installed or PLAYWRIGHT_CORE pointing to it. The check launches Edge and serves the preview with intercepted API responses.
+Complete the [backend setup](../../../../backend/src/modules/comments/README.md#tests). From frontend, run `npm ci` and make playwright-core available locally or set PLAYWRIGHT_CORE to its installation directory. The default browser is Edge. For Chrome in PowerShell run:
+
+```powershell
+$env:BROWSER_CHANNEL = 'chrome'
+npm test
+```
+
+This runs both isolated previews and the two-user integration check against the real Express routes and temporary MongoDB. To run only the comments preview use `node src/features/comments/check-preview.mjs`.

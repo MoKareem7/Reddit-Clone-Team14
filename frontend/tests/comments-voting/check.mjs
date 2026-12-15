@@ -1,62 +1,35 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { randomUUID } from 'node:crypto'
-import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
-import { createVoteStore } from '../../../backend/src/modules/votes/vote-store.js'
-import { registerVoteRoute } from '../../../backend/src/modules/votes/vote-route.js'
-import { createCommentStore } from '../../../backend/src/modules/comments/comment-store.js'
-import { registerCommentRoutes } from '../../../backend/src/modules/comments/comment-route.js'
+import { startFixture } from '../../../backend/src/modules/interaction-fixture.js'
 
-const require = createRequire(new URL('../../../backend/src/modules/comments/package.json', import.meta.url))
-const express = require('express')
-const { MongoClient, ObjectId } = require('mongodb')
-const { MongoMemoryServer } = require('mongodb-memory-server-core')
+const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core')
-const mongo = await MongoMemoryServer.create()
-const client = new MongoClient(mongo.getUri())
-let browser, vite, server
+const fixture = await startFixture()
+const { db, users, post, hidden } = fixture
+let browser, vite
 try {
-  const db = client.db('integration')
-  const [alice, bob, first, second, post, privatePost] = Array.from({ length: 6 }, () => new ObjectId())
-  await db.collection('communities').insertMany([{ _id: first, creator: alice }, { _id: second, creator: bob }])
-  await db.collection('posts').insertMany([{ _id: post, community: first, public: true }, { _id: privatePost, community: second, public: false }])
-  const sessions = new Map([[randomUUID(), alice], [randomUUID(), bob]])
-  const app = express()
-  app.use(express.json())
-  app.use((req, res, next) => {
-    req.viewer = sessions.get(req.headers.cookie?.match(/session=([\w-]+)/)?.[1])
-    next()
+  vite = await createServer({
+    root: fileURLToPath(new URL('../../', import.meta.url)),
+    define: { 'import.meta.env.VITE_API_URL': JSON.stringify('/api') },
+    server: { host: '127.0.0.1', port: 0, proxy: { '/api': fixture.origin } },
   })
-  async function canModeratePost(id, viewer) {
-    const stored = await db.collection('posts').findOne({ _id: id })
-    return Boolean(stored && viewer && await db.collection('communities').findOne({ _id: stored.community, creator: viewer }))
-  }
-  const adapters = {
-    authenticate: (req, res, next) => req.viewer ? next() : res.sendStatus(401),
-    verifiedUserId: req => req.viewer?.toHexString(),
-    canAccessPost: async (id, viewer) => (await db.collection('posts').findOne({ _id: id }))?.public || await canModeratePost(id, viewer),
-    canModeratePost,
-  }
-  const votes = await createVoteStore(db)
-  registerVoteRoute(app, { ...adapters, store: votes })
-  registerCommentRoutes(app, { ...adapters, store: await createCommentStore(db) })
-  app.get('/fixture', async (req, res) => res.json({
-    post: await votes.readScore(post, req.viewer), viewerId: req.viewer || null,
-    names: { [alice]: 'Alice', [bob]: 'Bob' }, canModerate: await canModeratePost(post, req.viewer),
-  }))
-  vite = await createServer({ root: fileURLToPath(new URL('../../', import.meta.url)), server: { middlewareMode: true, hmr: false } })
-  app.use(vite.middlewares)
-  server = app.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  const origin = 'http://127.0.0.1:' + server.address().port
+  await vite.listen()
+  const origin = vite.resolvedUrls.local[0].slice(0, -1)
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
   const pages = []
-  for (const token of sessions.keys()) {
-    const context = await browser.newContext()
-    await context.addCookies([{ name: 'session', value: token, url: origin }])
-    const page = await context.newPage()
+  for (const index of [0, 1]) {
+    const page = await browser.newPage()
+    const userId = users[index]
+    await page.route('**/fixture', async route => {
+      const record = await db.collection('posts').findOne({ _id: post })
+      const vote = await db.collection('votes').findOne({ postId: post, userId })
+      await route.fulfill({ json: {
+        token: fixture.token(index), viewerId: String(userId),
+        post: { postId: String(post), score: record.score, userVote: vote?.value ?? 0 }
+      } })
+    })
     await page.route('https://fonts.googleapis.com/**', route => route.abort())
     await page.goto(origin + '/tests/comments-voting/index.html')
     pages.push(page)
@@ -100,9 +73,10 @@ try {
   await a.reload()
   await article(a, 'Child').getByText('Bob').waitFor()
   const path = '/api/posts/' + post + '/comments'
-  const tree = await (await b.request.get(origin + path)).json()
-  const childId = tree[0].replies[0]._id
-  const denied = await b.request.patch(origin + '/api/comments/' + childId + '/moderation', { data: { removed: true } })
+  const { comments } = await (await b.request.get(origin + path)).json()
+  const denied = await b.request.delete(origin + '/api/comments/' + comments[1].id, {
+    headers: { Authorization: 'Bearer ' + fixture.token(2) }
+  })
   assert.equal(denied.status(), 403)
   await button(article(a, 'Child'), 'Remove').click()
   await article(a, '[removed]').waitFor()
@@ -111,17 +85,14 @@ try {
   await article(a, '[removed]').waitFor()
   await article(a, 'Grandchild').waitFor()
   const guest = await browser.newContext()
-  const [root] = await (await guest.request.get(origin + path)).json()
-
-  assert.equal(root.content, null)
-  assert.equal(root.replies[0].content, null)
-  assert.equal(root.replies[0].replies[0].content, 'Grandchild')
-  assert.equal((await guest.request.get(origin + '/api/posts/' + privatePost + '/comments')).status(), 404)
+  const { comments: rows } = await (await guest.request.get(origin + path)).json()
+  assert.deepEqual(rows.map(row => row.content), ['[deleted]', '[removed]', 'Grandchild'])
+  assert.equal(rows[1].parentCommentId, rows[0].id)
+  assert.equal(rows[2].parentCommentId, rows[1].id)
+  assert.equal((await guest.request.get(origin + '/api/posts/' + hidden + '/comments')).status(), 404)
   console.log('Two-user browser, Express and MongoDB integration passed')
 } finally {
   await browser?.close()
   await vite?.close()
-  if (server) await new Promise(resolve => server.close(resolve))
-  await client.close()
-  await mongo.stop()
+  await fixture.close()
 }

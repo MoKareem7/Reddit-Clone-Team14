@@ -6,7 +6,7 @@ import '../../styles/layout.css'
 import VoteButtons from './VoteButtons'
 
 export default function Preview() {
-  const [post, setPost] = useState({ postId: 'preview', score: 12, viewerVote: 0 })
+  const [post, setPost] = useState({ postId: 'preview', score: 12, userVote: 0 })
   const [signedIn, setSignedIn] = useState(true)
   return <section className="card">
     {['Feed', 'Post detail'].map(title => <section key={title}><h2>{title}</h2>
@@ -20,4 +20,3 @@ export default function Preview() {
   </section>
 }
 createRoot(document.getElementById('root')).render(<Preview />)
-

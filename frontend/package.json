@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node src/features/comments/check-preview.mjs && node src/features/votes/check-preview.mjs && node tests/comments-voting/check.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.80.0",

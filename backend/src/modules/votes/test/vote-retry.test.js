@@ -1,30 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ObjectId } from 'mongodb'
-import { createVoteStore } from '../vote-store.js'
+import Vote from '../vote.model.js'
+import { setVote } from '../vote-store.js'
+import { startFixture } from '../../interaction-fixture.js'
 
-// MongoDB may resolve racing upserts internally. Force the client-visible
-// duplicate-key path as a complement to the real concurrent HTTP tests.
-test('retries a vote-pair duplicate with the same desired state', async () => {
-  const postId = new ObjectId()
-  const userId = new ObjectId()
-  const writes = []
-  const collection = {
-    async createIndex() {},
-    async updateOne(...args) {
-      writes.push(args)
-      if (writes.length === 1) {
-        throw Object.assign(new Error('duplicate vote'), {
-          code: 11000, keyPattern: { postId: 1, userId: 1 }
-        })
-      }
-    },
-    aggregate() {
-      return { toArray: async () => [{ score: -1, viewerVote: -1 }] }
-    }
-  }
-  const store = await createVoteStore({ collection: () => collection })
-  assert.deepEqual(await store.setVote(postId, userId, -1), { postId, score: -1, viewerVote: -1 })
-  const expected = [{ postId, userId }, { $set: { value: -1 } }, { upsert: true }]
-  assert.deepEqual(writes, [expected, expected])
+test('a duplicate vote rolls back the score before retrying', async t => {
+  const { close, db, post, users } = await startFixture()
+  t.after(close)
+  const write = t.mock.method(Vote, 'updateOne')
+  write.mock.mockImplementationOnce(() => {
+    throw Object.assign(new Error('Duplicate vote'), { code: 11000 })
+  })
+  const result = await setVote(String(post), users[0], -1)
+  assert.deepEqual(result, { postId: String(post), score: -1, userVote: -1 })
+  assert.equal(write.mock.callCount(), 2)
+  assert.equal(await db.collection('votes').countDocuments(), 1)
+  assert.equal((await db.collection('posts').findOne({ _id: post })).score, -1)
 })

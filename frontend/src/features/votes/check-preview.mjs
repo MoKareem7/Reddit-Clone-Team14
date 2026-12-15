@@ -4,7 +4,7 @@ import { createServer } from 'vite'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core')
-const server = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+const server = await createServer({ define: { 'import.meta.env.VITE_API_URL': JSON.stringify('/api') }, server: { host: '127.0.0.1', port: 0 } })
 await server.listen()
 let browser
 try {
@@ -18,7 +18,7 @@ try {
     values.push(value)
     if (values.length === 1) await new Promise(resolve => { release = resolve })
     if (fail) return route.fulfill({ status: 500, body: '' })
-    await route.fulfill({ json: { postId: 'preview', score: 12 + value, viewerVote: value } })
+    await route.fulfill({ json: { postId: 'preview', score: 12 + value, userVote: value } })
   })
   await page.route('https://fonts.googleapis.com/**', route => route.abort())
   await page.goto(server.resolvedUrls.local[0] + 'src/features/votes/preview.html')
