@@ -3,50 +3,26 @@ import { useState } from "react";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
-export default function MainLayout({
-  children,
-  rightSidebar,
-  communities = []
-}) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+export default function MainLayout({ children, rightSidebar, communities = [], communityError }) {
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="main-layout">
-      <Navbar
-        onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-      />
-
-      <div className="main-layout__body">
-        <Sidebar
-          communities={communities}
-          isOpen={sidebarOpen}
-          onNavigate={() => setSidebarOpen(false)}
-        />
-
-        {/* Overlay for mobile sidebar */}
-        {sidebarOpen && (
-          <button
-            type="button"
-            className="main-layout__overlay main-layout__overlay--visible"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-          />
+    <>
+      <Navbar onMenuClick={() => setMenuOpen(open => !open)} menuOpen={menuOpen} />
+      <div className="app-shell">
+        <aside className={`left-sidebar ${menuOpen ? "open" : ""}`}>
+          <Sidebar communities={communities} communityError={communityError}
+            onNavigate={() => setMenuOpen(false)} />
+        </aside>
+        {menuOpen && (
+          <button className="sidebar-overlay"
+            onClick={() => setMenuOpen(false)} aria-label="Close menu" />
         )}
-
-        <main className="main-layout__content">
-          <div className="page-grid">
-            <div className="page-grid__main">
-              {children}
-            </div>
-
-            {rightSidebar && (
-              <aside className="page-grid__aside">
-                {rightSidebar}
-              </aside>
-            )}
-          </div>
-        </main>
+        <div className={`content-layout ${rightSidebar ? "with-right" : ""}`}>
+          <main className="main-content">{children}</main>
+          {rightSidebar && <aside className="right-sidebar">{rightSidebar}</aside>}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

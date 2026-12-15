@@ -1,4 +1,5 @@
 import * as authService from "./auth.service.js";
+import { toPrivateUser } from "../users/user.serializer.js";
 
 const COOKIE_NAME = "token";
 
@@ -19,14 +20,14 @@ function cookieOptions() {
 export async function register(req, res) {
   const { user, token } = await authService.register(req.body);
   res.cookie(COOKIE_NAME, token, cookieOptions());
-  res.status(201).json({ user });
+  res.status(201).json({ user: toPrivateUser(user) });
 }
 
 // POST /api/auth/login   body: { identifier, password }
 export async function login(req, res) {
   const { user, token } = await authService.login(req.body);
   res.cookie(COOKIE_NAME, token, cookieOptions());
-  res.json({ user });
+  res.json({ user: toPrivateUser(user) });
 }
 
 // POST /api/auth/logout

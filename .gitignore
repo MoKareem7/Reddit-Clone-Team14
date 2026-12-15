@@ -8,11 +8,6 @@ node_modules/
 
 # Build outputs
 dist/
-build/
-
-# Logs
-*.log
-
-# Operating system files
-.DS_Store
-Thumbs.db
+dist-ssr/
+coverage/
+backend/.env.local

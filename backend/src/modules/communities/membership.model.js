@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const membershipSchema = new mongoose.Schema(
@@ -6,38 +5,19 @@ const membershipSchema = new mongoose.Schema(
     userId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
     },
-
     communityId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Community",
-      required: true
+      required: true,
     },
-
-    joinedAt: {
-      type: Date,
-      default: Date.now
-    }
   },
-  {
-    timestamps: false
-  }
+  { timestamps: true }
 );
 
-// A user can join a particular community only once
-membershipSchema.index(
-  { userId: 1, communityId: 1 },
-  { unique: true }
-);
+// Prevent duplicate joins, even during concurrent requests.
+membershipSchema.index({ userId: 1, communityId: 1 }, { unique: true });
+membershipSchema.index({ communityId: 1 });
 
-// Retrieve members of a particular community
-membershipSchema.index({ communityId: 1, joinedAt: -1 });
-
-const Membership = mongoose.model(
-  "Membership",
-  membershipSchema,
-  "memberships"
-);
-
-export default Membership;
+export default mongoose.model("Membership", membershipSchema);

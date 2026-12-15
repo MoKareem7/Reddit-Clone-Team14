@@ -3,25 +3,22 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
-import { notFound, errorHandler } from "./shared/middleware/errorHandler.js";
+import communitiesRoutes from "./modules/communities/communities.routes.js";
+import { errorHandler, notFound } from "./shared/middleware/errorHandler.js";
 
 const app = express();
 
 app.use(cors({
-    origin: process.env.CLIENT_URL,
-    credentials: true
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  credentials: true,
 }));
-
 app.use(express.json());
 app.use(cookieParser());
+app.get("/", (req, res) => res.send("Backend is running!"));
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
-
-app.get("/api/health", (req, res) => {
-    res.json({
-        message: "Reddit backend is working!"
-    });
-});
+app.use("/api/communities", communitiesRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

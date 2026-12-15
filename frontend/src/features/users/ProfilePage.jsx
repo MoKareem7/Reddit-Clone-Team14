@@ -29,7 +29,7 @@ export function ProfileAvatar({ user, size = 72 }) {
 }
 
 // Page at /user/:username
-export default function ProfilePage() {
+export default function ProfilePage({ layoutProps = {} }) {
   const { username } = useParams();               // the name in the address bar
   const { user: me, setUser: setMe } = useAuth(); // who is logged in
 
@@ -62,7 +62,7 @@ export default function ProfilePage() {
   // ----- Loading -----
   if (loading) {
     return (
-      <MainLayout>
+      <MainLayout {...layoutProps}>
         <div className="profile-loading" aria-busy="true">Loading profile…</div>
       </MainLayout>
     );
@@ -71,7 +71,7 @@ export default function ProfilePage() {
   // ----- Not found / other error -----
   if (error) {
     return (
-      <MainLayout>
+      <MainLayout {...layoutProps}>
         <div className="profile-empty">
           <h2>{error.status === 404 ? "Sorry, nobody on Reddit goes by that name." : "Something went wrong"}</h2>
           <p>{error.status === 404 ? "The username may be incorrect." : error.message}</p>
@@ -105,7 +105,7 @@ export default function ProfilePage() {
 
   // ----- The page -----
   return (
-    <MainLayout rightSidebar={aboutCard}>
+    <MainLayout {...layoutProps} rightSidebar={aboutCard}>
       <div className="profile">
         <header className="profile__header">
           <ProfileAvatar user={profile} size={72} />

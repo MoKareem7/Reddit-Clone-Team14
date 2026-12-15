@@ -1,104 +1,128 @@
-
-import { useState } from "react";
-import {
-  Search,
-  Plus,
-  Menu,
-  CircleUserRound
-} from "lucide-react";
-
-import ThemeToggle from "../ui/ThemeToggle";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Search, Plus, Menu, User, LogOut } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
+import ThemeToggle from "../ui/ThemeToggle";
+import "../../features/auth/auth.css";
 
-export default function Navbar({ onMenuClick }) {
-  const { user, loading, openLogin, logout } = useAuth();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+// Round avatar: the user's picture, or the first letter of their username
+function Avatar({ user, size = 32 }) {
+  if (user.avatarUrl) {
+    return <img src={user.avatarUrl} alt="" className="nav-avatar" style={{ width: size, height: size }} />;
+  }
+  return (
+    <span className="nav-avatar nav-avatar--letter" style={{ width: size, height: size }} aria-hidden="true">
+      {user.username[0].toUpperCase()}
+    </span>
+  );
+}
+
+// The menu that opens when you click your avatar
+function UserMenu({ user }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close when clicking outside the menu or pressing Esc
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e) => !menuRef.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  async function handleLogout() {
+    setOpen(false);
+    await logout();
+    navigate("/"); // back to the home page
+  }
 
   return (
-    <header className={`navbar ${searchOpen ? "navbar--search-open" : ""}`}>
+    <div className="user-menu" ref={menuRef}>
+      <button
+        type="button"
+        className="user-menu__button"
+        aria-label="Open profile menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Avatar user={user} />
+      </button>
 
-      {/* Left: menu and logo */}
-      <div className="navbar__left">
-        <button
-          type="button"
-          className="navbar__menu-btn"
-          onClick={onMenuClick}
-          aria-label="Open sidebar"
-        >
-          <Menu />
-        </button>
+      {open && (
+        <div className="user-menu__dropdown" role="menu">
+          <Link
+            to={`/user/${user.username}`}
+            className="user-menu__item"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <Avatar user={user} size={32} />
+            <span className="user-menu__text">
+              <span>View Profile</span>
+              <small>u/{user.username}</small>
+            </span>
+          </Link>
 
-        <a href="/" className="navbar__logo">
-          <svg className="navbar__logo-icon" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="16" fill="currentColor" />
-            <text x="16" y="23" textAnchor="middle" fontSize="23" fontWeight="bold" fill="white">r</text>
-          </svg>
-          <span className="navbar__logo-text">reddit</span>
-        </a>
+          <hr className="user-menu__divider" />
+
+          <ThemeToggle />
+
+          <hr className="user-menu__divider" />
+
+          <button type="button" className="user-menu__item" role="menuitem" onClick={handleLogout}>
+            <LogOut size={20} />
+            <span>Log Out</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Navbar({ onMenuClick, menuOpen }) {
+  const { user, loading, openLogin } = useAuth();
+
+  return (
+    <header className="navbar">
+      <button className="menu-button" onClick={onMenuClick} aria-label="Toggle menu" aria-expanded={menuOpen}>
+        <Menu size={22} />
+      </button>
+
+      <Link to="/" className="brand">
+        <span className="brand-logo">T</span>
+        <span className="brand-name">Team 14</span>
+      </Link>
+
+      {/* Search box: Member B */}
+      <div className="search-box">
+        <Search size={19} />
+        <input type="search" placeholder="Search (coming soon)" aria-label="Search" disabled />
       </div>
 
-      {/* Center: search */}
-      <form
-        className="navbar__search"
-        role="search"
-        onSubmit={(e) => e.preventDefault()}
-      >
-        <Search className="navbar__search-icon" />
-
-        <input
-          className="navbar__search-input"
-          type="search"
-          placeholder="Search Reddit"
-          aria-label="Search Reddit"
-        />
-      </form>
-
-      {/* Right: buttons */}
-      <div className="navbar__right">
-        <button
-          type="button"
-          className="navbar__search-toggle"
-          aria-label="Toggle search"
-          onClick={() => setSearchOpen(!searchOpen)}
-        >
-          <Search />
-        </button>
-
-        <a href="/posts/new" className="navbar__icon-btn">
-          <Plus />
-          <span>Create</span>
-        </a>
-
-        {!loading && !user && <button
-          type="button"
-          onClick={openLogin}
-          className="navbar__btn navbar__btn--primary"
-        >
-          Log In
-        </button>}
-
-        <button
-          type="button"
-          className="navbar__user"
-          onClick={() => setUserMenuOpen(!userMenuOpen)}
-          aria-label="User menu"
-          aria-expanded={userMenuOpen}
-        >
-          <CircleUserRound className="navbar__avatar" />
-        </button>
-
-        {userMenuOpen && (
-          <div className="navbar__dropdown">
-            {user && <>
-              <Link to={`/user/${user.username}`} onClick={() => setUserMenuOpen(false)}>View Profile</Link>
-              <button type="button" onClick={async () => {
-                try { await logout(); } finally { setUserMenuOpen(false); }
-              }}>Log Out</button>
-            </>}
-            <ThemeToggle />
-          </div>
+      {/* Right side: Member A */}
+      <div className="navbar-actions">
+        {loading ? null : user ? (
+          // Logged in: Create button + avatar menu
+          <>
+            <Link to="/communities/create" className="create-button" aria-label="Create community">
+              <Plus size={19} />
+              <span>Create community</span>
+            </Link>
+            <UserMenu user={user} />
+          </>
+        ) : (
+          // Logged out: Log In button (opens the popup)
+          <button type="button" className="login-button" onClick={openLogin}>
+            <User size={18} />
+            <span>Log In</span>
+          </button>
         )}
       </div>
     </header>
