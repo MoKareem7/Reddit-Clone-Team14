@@ -333,6 +333,44 @@
   box-shadow: var(--shadow-lg);
 }
 
+/* Create post button */
+
+.navbar__create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 24px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.navbar__create-icon {
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.navbar__create:hover {
+    background: rgba(128, 128, 128, 0.15);
+}
+
+.navbar__create:active {
+    background: rgba(128, 128, 128, 0.25);
+}
+
+.navbar__create:focus-visible {
+    outline: 2px solid #ff4500;
+    outline-offset: 2px;
+}
+
 /* ==========================================================================
    Sidebar (left nav)
    ========================================================================== */
