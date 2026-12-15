@@ -41,7 +41,7 @@ export async function updateProfile(userId, data = {}) {
 
   // 3. Save and return the updated user
   const user = await User.findByIdAndUpdate(userId, updates, {
-    new: true,           // return the user AFTER the update
+    returnDocument: "after", // return the user AFTER the update
     runValidators: true, // check the model rules (bio max 300, avatar must be http(s) or empty)
   });
 

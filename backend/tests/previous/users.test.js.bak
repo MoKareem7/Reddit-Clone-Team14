@@ -1,0 +1,13 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import User from "../src/modules/users/user.model.js";
+
+test("user model rejects malformed email and unsafe avatar URLs", () => {
+  const user = new User({ username: "tester", email: "invalid", passwordHash: "hash", avatarUrl: "javascript:alert(1)" });
+  const error = user.validateSync();
+  assert.ok(error.errors.email);
+  assert.ok(error.errors.avatarUrl);
+  user.email = "test@example.com";
+  user.avatarUrl = "https://example.com/avatar.png";
+  assert.equal(user.validateSync(), undefined);
+});

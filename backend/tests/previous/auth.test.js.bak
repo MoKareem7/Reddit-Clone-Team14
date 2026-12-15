@@ -1,0 +1,50 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcrypt";
+import app from "../src/app.js";
+import User from "../src/modules/users/user.model.js";
+
+let server;
+let baseUrl;
+before(async () => {
+  process.env.JWT_SECRET = "local-test-secret-only";
+  server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => new Promise((resolve) => server.close(resolve)));
+
+test("health, missing routes and validation use the expected responses", async () => {
+  assert.equal((await fetch(`${baseUrl}/api/health`)).status, 200);
+  const missing = await fetch(`${baseUrl}/api/missing`);
+  assert.equal(missing.status, 404);
+  assert.equal((await missing.json()).error.code, "NOT_FOUND");
+  const register = await fetch(`${baseUrl}/api/auth/register`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+  });
+  assert.equal(register.status, 400);
+  assert.equal((await register.json()).error.code, "VALIDATION_ERROR");
+  assert.equal((await fetch(`${baseUrl}/api/users/me`)).status, 401);
+});
+
+test("login hides password hashes and its cookie authenticates /me", async (t) => {
+  const user = {
+    _id: "507f1f77bcf86cd799439011", username: "tester", email: "test@example.com",
+    passwordHash: await bcrypt.hash("password123", 4),
+  };
+  t.mock.method(User, "findOne", () => ({ select: async () => user }));
+  t.mock.method(User, "findById", async () => user);
+  const login = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: user.email, password: "password123" }),
+  });
+  assert.equal(login.status, 200);
+  const body = await login.json();
+  assert.equal(body.user.id, user._id);
+  assert.equal(body.user.passwordHash, undefined);
+  const cookie = login.headers.get("set-cookie");
+  assert.match(cookie, /HttpOnly/);
+  const me = await fetch(`${baseUrl}/api/users/me`, { headers: { Cookie: cookie.split(";")[0] } });
+  assert.equal(me.status, 200);
+  assert.equal((await me.json()).user.id, user._id);
+});

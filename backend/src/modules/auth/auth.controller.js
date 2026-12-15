@@ -20,19 +20,19 @@ function cookieOptions() {
 export async function register(req, res) {
   const { user, token } = await authService.register(req.body);
   res.cookie(COOKIE_NAME, token, cookieOptions());
-  res.status(201).json({ user: toPrivateUser(user) });
+  res.status(201).json({ user: toPrivateUser(user), token });
 }
 
-// POST /api/auth/login   body: { identifier, password }
+// POST /api/auth/login   body: { email, password }
 export async function login(req, res) {
   const { user, token } = await authService.login(req.body);
   res.cookie(COOKIE_NAME, token, cookieOptions());
-  res.json({ user: toPrivateUser(user) });
+  res.json({ user: toPrivateUser(user), token });
 }
 
 // POST /api/auth/logout
 export async function logout(req, res) {
   const { maxAge, ...clearOptions } = cookieOptions(); // same options, without maxAge
   res.clearCookie(COOKIE_NAME, clearOptions);
-  res.json({ message: "Logged out" });
+  res.status(204).end();
 }

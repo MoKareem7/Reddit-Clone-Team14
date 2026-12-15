@@ -65,7 +65,7 @@ describe("Community endpoints", () => {
     expect(registered.body.user).toMatchObject({ username: credentials.username, email: credentials.email });
     expect(registered.body.user.id).toMatch(/^[a-f0-9]{24}$/);
     expect(registered.body.user).not.toHaveProperty("passwordHash");
-    await agent.post("/api/auth/logout").expect(200);
+    await agent.post("/api/auth/logout").expect(204);
     const login = await agent.post("/api/auth/login").send({ email: credentials.email, password: credentials.password }).expect(200);
     expect(login.body.user.id).toBe(registered.body.user.id);
     expect(login.body.user).not.toHaveProperty("passwordHash");
