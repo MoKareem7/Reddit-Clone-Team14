@@ -1,13 +1,17 @@
+import "dotenv/config";
 import app from "./app.js";
-import dotenv from "dotenv";
-import mongoose from "mongoose";
+import { connectDB } from "./shared/config/db.js";
 
-dotenv.config();
+const PORT = process.env.PORT || 5000;
 
-await mongoose.connect(process.env.MONGO_URI);
+try {
+    await connectDB();
 
-console.log("MongoDB connected");
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 
-app.listen(5000, () => {
-    console.log("Server running on port 5000");
-});
+} catch (error) {
+    console.error("Connection failed:", error.message);
+    process.exit(1);
+}
