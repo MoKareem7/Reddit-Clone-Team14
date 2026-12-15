@@ -1,18 +1,46 @@
-# Dependencies
+# Node dependencies and local caches
 node_modules/
+.npm/
+.cache/
+.vite/
+.eslintcache
+*.tsbuildinfo
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Build outputs
 dist/
 build/
+dist-ssr/
+
+# Test reports and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
 
 # Logs
+logs/
 *.log
+*.log.*
+
+# Local editor settings
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+*.swp
+*.swo
 
 # Operating system files
 .DS_Store
 Thumbs.db
+Desktop.ini

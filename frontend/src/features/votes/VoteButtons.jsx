@@ -11,17 +11,20 @@ function notify() {
   for (const listener of listeners) listener()
 }
 
-async function putVote(postId, value) {
-  const response = await fetch('/api/posts/' + encodeURIComponent(postId) + '/vote', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+async function putVote(postId, value, token) {
+  const response = await fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/posts/' + encodeURIComponent(postId) + '/vote', {
+    method: 'PUT', credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { Authorization: 'Bearer ' + token }),
+    },
     body: JSON.stringify({ value }),
   })
   if (!response.ok) throw Object.assign(new Error('Vote failed'), { status: response.status })
   return response.json()
 }
 
-export default function VoteButtons({ postId, score, viewerVote, signedIn, onVoteChange, onSignIn, requestVote = putVote }) {
+export default function VoteButtons({ postId, score, userVote, token, signedIn, onVoteChange, onSignIn, requestVote = putVote }) {
   const pending = useSyncExternalStore(subscribe, () => pendingPosts.has(postId))
   const [error, setError] = useState('')
   function signIn() {
@@ -35,8 +38,8 @@ export default function VoteButtons({ postId, score, viewerVote, signedIn, onVot
     notify()
     setError('')
     try {
-      const result = await requestVote(postId, viewerVote === direction ? 0 : direction)
-      if (result.postId !== postId || !Number.isSafeInteger(result.score) || ![-1, 0, 1].includes(result.viewerVote)) {
+      const result = await requestVote(postId, userVote === direction ? 0 : direction, token)
+      if (result.postId !== postId || !Number.isSafeInteger(result.score) || ![-1, 0, 1].includes(result.userVote)) {
         throw new Error('Invalid vote response')
       }
       onVoteChange(result)
@@ -49,9 +52,9 @@ export default function VoteButtons({ postId, score, viewerVote, signedIn, onVot
     }
   }
   function arrow(value, label) {
-    return <button type="button" className="icon-btn" aria-label={label} aria-pressed={viewerVote === value}
+    return <button type="button" className="icon-btn" aria-label={label} aria-pressed={userVote === value}
       aria-disabled={pending} onClick={event => { event.stopPropagation(); void vote(value) }}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill={viewerVote === value ? 'currentColor' : 'none'}
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill={userVote === value ? 'currentColor' : 'none'}
         stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
         <path transform={value === -1 ? 'rotate(180 12 12)' : undefined} d="M12 3l9 10h-6v8H9v-8H3z" />
       </svg>
