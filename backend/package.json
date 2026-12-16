@@ -4,10 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:interactions": "node --test --test-concurrency=1 src/modules/comments/comments.test.js src/modules/votes/test/*.test.js"
   },
   "keywords": [],
   "author": "",
@@ -37,6 +38,10 @@
     "transform": {},
     "setupFiles": [
       "<rootDir>/tests/env.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/src/modules/"
     ],
     "testTimeout": 60000
   }

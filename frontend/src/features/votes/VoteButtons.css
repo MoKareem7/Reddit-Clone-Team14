@@ -1,0 +1,7 @@
+.vote-control { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.vote-buttons { display: inline-flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-pill); background: var(--color-secondary-btn); font-weight: var(--font-weight-semibold); }
+.vote-buttons .icon-btn { width: var(--control-height-sm); height: var(--control-height-sm); }
+.vote-buttons .icon-btn:first-child[aria-pressed="true"] { color: var(--color-upvote); background: var(--color-upvote-bg); }
+.vote-buttons .icon-btn:last-child[aria-pressed="true"] { color: var(--color-downvote); background: var(--color-downvote-bg); }
+.vote-buttons[aria-busy="true"] { opacity: .65; }
+.vote-buttons [aria-disabled="true"] { cursor: wait; }

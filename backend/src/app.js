@@ -10,21 +10,28 @@ import {
 } from "./shared/middleware/errorHandler.js";
 
 
-// ==================== TEAM 1 IMPORTS ====================
+// ==================== TEAM 1 - AUTH, USERS & COMMUNITIES ====================
 
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import communitiesRoutes from "./modules/communities/communities.routes.js";
 
 
-// ==================== TEAM 2 - POST IMPORTS ====================
+// ==================== TEAM 2 - POSTS & FEEDS ====================
 
 import postsRouter from "./modules/posts/posts.routes.js";
-
-
-// ==================== TEAM 2 - FEED IMPORTS ====================
-
 import feedRoutes from "./modules/feed/feed.routes.js";
+
+
+// ==================== TEAM 3 - COMMENTS & VOTING ====================
+
+import {
+    registerCommentRoutes
+} from "./modules/comments/comment-route.js";
+
+import {
+    registerVoteRoute
+} from "./modules/votes/vote-route.js";
 
 
 // ==================== SHARED CONFIGURATION ====================
@@ -53,21 +60,23 @@ app.get("/api/health", (req, res) => {
 });
 
 
-// ==================== TEAM 1 ROUTES ====================
+// ==================== TEAM 1 - ROUTES ====================
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/communities", communitiesRoutes);
 
 
-// ==================== TEAM 2 - POST ROUTES ====================
+// ==================== TEAM 2 - ROUTES ====================
 
 app.use("/api/posts", postsRouter);
-
-
-// ==================== TEAM 2 - FEED ROUTES ====================
-
 app.use("/api", feedRoutes);
+
+
+// ==================== TEAM 3 - ROUTES ====================
+
+registerCommentRoutes(app);
+registerVoteRoute(app);
 
 
 // ==================== SHARED ERROR HANDLING ====================

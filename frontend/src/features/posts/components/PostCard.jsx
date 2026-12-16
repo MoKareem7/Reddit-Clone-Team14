@@ -1,7 +1,5 @@
 
 import {
-    ArrowBigUp,
-    ArrowBigDown,
     MessageCircle,
     Hash
 } from "lucide-react";
@@ -10,6 +8,7 @@ import "../posts.css";
 import PostActionsMenu from "./PostActionsMenu";
 
 import PostImage from "./PostImage.jsx";
+import PostVoteControls from "../../votes/PostVoteControls";
 export default function PostCard({
     post,
     onEdit,
@@ -55,7 +54,7 @@ export default function PostCard({
                     <div className="post-card__meta">
 
                     <a
-                        href={`/users/${post.authorId}`}
+                        href={`/user/${encodeURIComponent(post.author.username)}`}
                         className="post-card__link"
                     >
                         u/{post.author.username}
@@ -107,34 +106,10 @@ export default function PostCard({
             {/* Post actions */}
             <footer className="post-card__actions">
 
-                <div className="post-card__votes">
+                {/* ==================== TEAM 3 - VOTING ==================== */}
 
-                    <button
-                        type="button"
-                        className="post-card__vote-button"
-                        aria-label="Upvote"
-                        aria-pressed={post.userVote === 1}
-                        disabled
-                    >
-                        <ArrowBigUp size={20} />
-                    </button>
-
-                    <span className="post-card__score">
-                        {post.score}
-                    </span>
-
-                    <button
-                        type="button"
-                        className="post-card__vote-button"
-                        aria-label="Downvote"
-                        aria-pressed={post.userVote === -1}
-                        disabled
-                    >
-                        <ArrowBigDown size={20} />
-                    </button>
-
-                </div>
-
+                <PostVoteControls post={post} />
+                {/* ==================== TEAM 3 - COMMENTS LINK ==================== */}
             <a
                 href={`/posts/${post.id}`}
                 className="btn btn--secondary btn--sm"

@@ -1,0 +1,15 @@
+{
+  "name": "team14-post-votes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mongodb": "^6.0.0"
+  },
+  "devDependencies": {
+    "express": "^5.0.0",
+    "mongodb-memory-server-core": "^10.0.0"
+  }
+}

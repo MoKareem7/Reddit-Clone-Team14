@@ -12,15 +12,25 @@ import AISummary from "../../ai/components/AISummary.jsx";
 
 import PostImage from "../components/PostImage.jsx";
 
+import { useState } from "react";
+
+import { useAuth } from "../../auth/AuthContext";
+
+import PostVoteControls from "../../votes/PostVoteControls";
+
+import CommentsSection from "../../comments/CommentsSection";
+
 export default function SinglePostPage({
     currentUser = null,
-    VoteComponent = null,
-    CommentsComponent = null
 }) {
 
     const { id } = useParams();
 
     const navigate = useNavigate();
+
+    const { openLogin } = useAuth();
+
+    const [commentUpdate, setCommentUpdate] = useState(null);
 
     const viewerId =
         currentUser?.id ?? currentUser?._id ?? null;
@@ -64,7 +74,21 @@ export default function SinglePostPage({
     const componentKey =
         `${post.id}-${viewerId ?? "guest"}`;
 
+    const commentCount =
+        commentUpdate?.key === componentKey &&
+        commentUpdate.baseCount === post.commentCount
+            ? commentUpdate.count
+            : post.commentCount;
 
+
+    function handleCommentCountChange(count) {
+
+        setCommentUpdate({
+            key: componentKey,
+            baseCount: post.commentCount,
+            count
+        });
+    }
     return (
         <section className="single-post-page">
 
@@ -141,30 +165,14 @@ export default function SinglePostPage({
                 )}
 
 
-                {/* Voting and comments count */}
+               {/* ==================== TEAM 3 - VOTING & COMMENT COUNT ==================== */}
 
                 <div className="single-post__stats">
 
-                    {VoteComponent ? (
-
-                        <VoteComponent
-                            key={componentKey}
-                            postId={post.id}
-                            score={post.score}
-                            userVote={post.userVote}
-                        />
-
-                    ) : (
-
-                        <span>
-                            Score: {post.score}
-                        </span>
-
-                    )}
-
+                    <PostVoteControls post={post} />
 
                     <span>
-                        {post.commentCount} comments
+                        {commentCount} {commentCount === 1 ? "comment" : "comments"}
                     </span>
 
                 </div>
@@ -194,26 +202,17 @@ export default function SinglePostPage({
             </article>
 
 
-            {/* Comments section */}
+            {/* ==================== TEAM 3 - COMMENTS ==================== */}
 
             <section className="single-post__comments">
 
-                <h2>Comments</h2>
-
-                {CommentsComponent ? (
-
-                    <CommentsComponent
-                        key={componentKey}
-                        postId={post.id}
-                    />
-
-                ) : (
-
-                    <p>
-                        Comments are not integrated yet.
-                    </p>
-
-                )}
+                <CommentsSection
+                    key={componentKey}
+                    postId={post.id}
+                    viewerId={viewerId}
+                    onSignIn={openLogin}
+                    onCommentCountChange={handleCommentCountChange}
+                />
 
             </section>
 
