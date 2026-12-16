@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Plus, Menu, User, LogOut } from "lucide-react";
+import { Menu, User, LogOut } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import ThemeToggle from "../ui/ThemeToggle";
+import SearchBox from "../../features/search/SearchBox";
 import "../../features/auth/auth.css";
 
 // Round avatar: the user's picture, or the first letter of their username
@@ -100,23 +101,13 @@ export default function Navbar({ onMenuClick, menuOpen }) {
         <span className="brand-name">Team 14</span>
       </Link>
 
-      {/* Search box: Member B */}
-      <div className="search-box">
-        <Search size={19} />
-        <input type="search" placeholder="Search (coming soon)" aria-label="Search" disabled />
-      </div>
+      <SearchBox />
 
       {/* Right side: Member A */}
       <div className="navbar-actions">
         {loading ? null : user ? (
-          // Logged in: Create button + avatar menu
-          <>
-            <Link to="/communities/create" className="create-button" aria-label="Create community">
-              <Plus size={19} />
-              <span>Create community</span>
-            </Link>
-            <UserMenu user={user} />
-          </>
+          // Logged in: avatar menu
+          <UserMenu user={user} />
         ) : (
           // Logged out: Log In button (opens the popup)
           <button type="button" className="login-button" onClick={openLogin}>

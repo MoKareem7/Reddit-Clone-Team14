@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { getCommunityById } from "./communitiesApi";
 import JoinLeaveButton from "./JoinLeaveButton";
@@ -31,7 +32,10 @@ export default function CommunityPage({ onMembershipChanged }) {
   }
   return (
     <section className="community-detail">
-      <Link to="/communities">Back to communities</Link>
+      <Link to="/communities" className="community-back-link">
+        <ArrowLeft size={19} aria-hidden="true" />
+        <span>Back to communities</span>
+      </Link>
       <div className="community-banner">{community.bannerUrl && <img src={community.bannerUrl} alt="" />}</div>
       <header className="community-detail-heading">
         {community.iconUrl ? <img className="community-detail-icon" src={community.iconUrl} alt="" /> : <span className="community-placeholder community-detail-icon">{community.name[0].toUpperCase()}</span>}

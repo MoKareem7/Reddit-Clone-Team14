@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import communitiesRoutes from "./modules/communities/communities.routes.js";
+import searchRoutes from "./modules/search/search.routes.js";
 import { errorHandler, notFound } from "./shared/middleware/errorHandler.js";
 
 const app = express();
@@ -19,6 +20,7 @@ app.get("/", (req, res) => res.send("Backend is running!"));
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/communities", communitiesRoutes);
+app.use("/api/search", searchRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

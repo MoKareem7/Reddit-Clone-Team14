@@ -57,6 +57,32 @@ async function createCommunity(name = "gaming") {
 }
 
 describe("Community endpoints", () => {
+  test("discovery ranks actual membership counts and filters topic previews without requiring login", async () => {
+    const game = await createCommunity("gaming");
+    const tech = (await asCreator(request(app).post(base)).send({ name: "programming", description: "Software and Python" }).expect(201)).body.community;
+    await asMember(request(app).post(`${base}/${game.id}/join`)).expect(200);
+    const result = await request(app).get(`${base}/discover`).expect(200);
+    expect(result.body.communities.map(c => c.id)).toEqual([game.id, tech.id]);
+    expect(result.body.featured[0]).toMatchObject({ id: game.id, memberCount: 2, isMember: false });
+    expect(result.body.topics.find(t => t.id === "technology")).toMatchObject({ count: 1, communities: [{ id: tech.id }] });
+    const filtered = await asMember(request(app).get(`${base}/discover?topic=games&limit=1`)).expect(200);
+    expect(filtered.body.communities).toHaveLength(1);
+    expect(filtered.body.communities[0]).toMatchObject({ id: game.id, isMember: true, memberCount: 2 });
+    expect(filtered.body.featured[0].id).toBe(tech.id);
+    expect(filtered.body.pagination).toEqual({ page: 1, limit: 1, totalItems: 1, totalPages: 1 });
+  });
+
+  test("discovery handles an empty database and rejects invalid topic, pagination and authentication", async () => {
+    const result = await request(app).get(`${base}/discover`).expect(200);
+    expect(result.body.communities).toEqual([]);
+    expect(result.body.featured).toEqual([]);
+    expect(result.body.topics.every(t => t.count === 0)).toBe(true);
+    expect(result.body.pagination.totalPages).toBe(0);
+    await request(app).get(`${base}/discover?topic=unknown`).expect(400);
+    await request(app).get(`${base}/discover?limit=51`).expect(400);
+    await request(app).get(`${base}/discover`).set("Authorization", "Bearer invalid").expect(401);
+  });
+
   test("registration and login issue a cookie that can access communities and the user profile", async () => {
     const credentials = { username: "integration_user", email: "integration@example.test", password: "integration-password" };
     const agent = request.agent(app);

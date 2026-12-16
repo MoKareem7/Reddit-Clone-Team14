@@ -1,4 +1,4 @@
-import { House, Users, PlusCircle, Hash } from "lucide-react";
+import { House, Compass, Plus, Hash, ChevronDown } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const itemClass = ({ isActive }) => "sidebar-link" + (isActive ? " active" : "");
@@ -9,12 +9,16 @@ export default function Sidebar({ communities = [], communityError, onNavigate }
       <NavLink to="/" end className={itemClass} onClick={onNavigate}>
         <House size={20} /><span>Home</span>
       </NavLink>
+      <hr />
       <NavLink to="/communities" end className={itemClass} onClick={onNavigate}>
-        <Users size={20} /><span>Communities</span>
+        <Compass size={20} /><span>Discover communities</span>
+      </NavLink>
+      <NavLink to="/communities/create" className={itemClass} onClick={onNavigate}>
+        <Plus size={20} /><span>Start a community</span>
       </NavLink>
       <hr />
-      <section>
-        <h2 className="sidebar-heading">Your communities</h2>
+      <details open className="sidebar-communities-section">
+        <summary className="sidebar-heading sidebar-community-summary">Your communities <ChevronDown size={17} aria-hidden="true" /></summary>
         {communityError && <p className="sidebar-heading" role="alert">{communityError}</p>}
         <div>
           {communities.map(community => (
@@ -23,11 +27,8 @@ export default function Sidebar({ communities = [], communityError, onNavigate }
               <span>r/{community.name}</span>
             </NavLink>
           ))}
-          <NavLink to="/communities/create" className={itemClass} onClick={onNavigate}>
-            <PlusCircle size={20} /><span>Create Community</span>
-          </NavLink>
         </div>
-      </section>
+      </details>
     </nav>
   );
 }

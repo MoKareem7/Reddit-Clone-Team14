@@ -2,11 +2,11 @@ import mongoose from "mongoose";
 import Community from "./community.model.js";
 import Membership from "./membership.model.js";
 import { AppError } from "../../shared/utils/AppError.js";
+import { parsePagination, paginationResult } from "../../shared/utils/pagination.js";
 
 // Convert a community document into the API response format.
-async function serializeCommunity(community, userId = null) {
+export async function serializeCommunity(community, userId = null) {
   const communityId = community._id;
-  const creatorId = String(community.creatorId);
   const memberCount = await Membership.countDocuments({
     communityId,
   });
@@ -15,6 +15,12 @@ async function serializeCommunity(community, userId = null) {
     ? Boolean(await Membership.exists({ communityId, userId }))
     : false;
 
+  return formatCommunity(community, userId, memberCount, isMember);
+}
+
+export function formatCommunity(community, userId, memberCount, isMember) {
+  const communityId = community._id;
+  const creatorId = String(community.creatorId);
   // The creator remains a moderator even after leaving the community.
   const isModerator = userId ? creatorId === String(userId) : false;
 
@@ -70,22 +76,8 @@ async function findCommunity(id) {
 }
 
 // GET /api/communities
-export async function getCommunities({ page = 1, limit = 10 } = {}, userId = null) {
-  // Query parameters arrive as strings; reject invalid pagination.
-  if (![page, limit].every(value =>
-    (typeof value === "number" || typeof value === "string") &&
-    /^[0-9]+$/.test(String(value)) && Number.isSafeInteger(Number(value))
-  )) {
-    throw new AppError(400, "Invalid pagination");
-  }
-
-  page = Number(page);
-  limit = Number(limit);
-  const skip = (page - 1) * limit;
-
-  if (page < 1 || limit < 1 || limit > 50 || !Number.isSafeInteger(skip)) {
-    throw new AppError(400, "Invalid pagination");
-  }
+export async function getCommunities(query = {}, userId = null) {
+  const { page, limit, skip } = parsePagination(query);
 
   const [documents, totalItems] = await Promise.all([
     Community.find().sort({ name: 1, _id: 1 }).skip(skip).limit(limit),
@@ -98,7 +90,7 @@ export async function getCommunities({ page = 1, limit = 10 } = {}, userId = nul
 
   return {
     communities,
-    pagination: { page, limit, totalItems, totalPages: Math.ceil(totalItems / limit) },
+    pagination: paginationResult(page, limit, totalItems),
   };
 }
 

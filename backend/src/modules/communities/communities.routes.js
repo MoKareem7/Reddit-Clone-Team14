@@ -7,6 +7,7 @@ const router = Router();
 
 router.get("/", optionalAuth, controller.getCommunities);
 router.post("/", requireAuth, controller.createCommunity);
+router.get("/discover", optionalAuth, controller.discover);
 router.get("/:id", optionalAuth, controller.getCommunityById);
 router.post("/:id/join", requireAuth, controller.joinCommunity);
 router.delete("/:id/join", requireAuth, controller.leaveCommunity);

@@ -8,6 +8,7 @@ import ProfilePage from "./features/users/ProfilePage";
 import CommunitiesPage from "./features/communities/CommunitiesPage";
 import CommunityPage from "./features/communities/CommunityPage";
 import CreateCommunityModal from "./features/communities/CreateCommunityModal";
+import SearchResultsPage from "./features/search/SearchResultsPage";
 import { getJoinedCommunities } from "./features/communities/communitiesApi";
 
 function App() {
@@ -34,13 +35,13 @@ function App() {
     <>
       <Routes>
         <Route path="/user/:username" element={<ProfilePage layoutProps={layoutProps} />} />
-        <Route path="/*" element={<MainLayout {...layoutProps}
-          rightSidebar={location.pathname === "/" ? <div><h3>About Team 14</h3><p>Discover communities and discussions.</p></div> : null}>
+        <Route path="/*" element={<MainLayout {...layoutProps}>
           <Routes>
         <Route path="/" element={<section className="communities-page"><h1>Home</h1><p>The home feed is not connected yet. Explore communities in the meantime.</p><div><Link className="community-create-link" to="/communities">Browse communities</Link></div></section>} />
-        <Route path="/communities" element={<CommunitiesPage />} />
-        <Route path="/communities/create" element={<><CommunitiesPage />{loading ? <p>Checking session...</p> : !user ? <p><button onClick={openLogin}>Log in to create a community</button> or <Link to="/communities">cancel</Link>.</p> : <CreateCommunityModal onClose={() => navigate("/communities")} onCreated={community => { refresh(); navigate("/communities/" + community.id); }} />}</>} />
+        <Route path="/communities" element={<CommunitiesPage onMembershipChanged={refresh} />} />
+        <Route path="/communities/create" element={<><CommunitiesPage onMembershipChanged={refresh} />{loading ? <p>Checking session...</p> : !user ? <p><button onClick={openLogin}>Log in to create a community</button> or <Link to="/communities">cancel</Link>.</p> : <CreateCommunityModal onClose={() => navigate("/communities")} onCreated={community => { refresh(); navigate("/communities/" + community.id); }} />}</>} />
         <Route path="/communities/:id" element={<CommunityPage onMembershipChanged={refresh} />} />
+        <Route path="/search" element={<SearchResultsPage />} />
         <Route path="*" element={<p>This page is not available yet. <Link to="/">Home</Link></p>} />
           </Routes>
         </MainLayout>} />
