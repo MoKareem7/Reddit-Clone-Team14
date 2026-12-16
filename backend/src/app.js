@@ -15,7 +15,7 @@ import {
 import authRoutes from "./modules/auth/auth.routes.js";
 import usersRoutes from "./modules/users/users.routes.js";
 import communitiesRoutes from "./modules/communities/communities.routes.js";
-
+import searchRoutes from "./modules/search/search.routes.js";
 
 // ==================== TEAM 2 - POSTS & FEEDS ====================
 
@@ -65,7 +65,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/communities", communitiesRoutes);
-
+app.use("/api/search", searchRoutes);
 
 // ==================== TEAM 2 - ROUTES ====================
 

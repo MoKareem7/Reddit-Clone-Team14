@@ -14,9 +14,15 @@ export async function createPost(postData) {
 
 
 // Retrieve a single post
-export async function getPostById(postId) {
+export async function getPostById(
+    postId,
+    { signal } = {}
+) {
 
-    const data = await apiClient(`/posts/${postId}`);
+    const data = await apiClient(
+        `/posts/${encodeURIComponent(postId)}`,
+        { signal }
+    );
 
     return data.post;
 }

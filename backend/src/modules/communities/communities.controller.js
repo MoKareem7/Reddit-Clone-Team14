@@ -1,4 +1,9 @@
 import * as communitiesService from "./communities.service.js";
+import { discoverCommunities } from "./discovery.service.js";
+
+export async function discover(req, res) {
+  res.status(200).json(await discoverCommunities(req.query, req.user?._id));
+}
 
 // POST /api/communities
 export async function createCommunity(req, res) {

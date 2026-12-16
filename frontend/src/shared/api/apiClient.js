@@ -16,7 +16,6 @@ export async function apiClient(path, options = {}) {
     } = options;
 
 
-    // Prepare request configuration
     const config = {
         ...rest,
         method,
@@ -29,9 +28,7 @@ export async function apiClient(path, options = {}) {
 
     if (body instanceof FormData) {
 
-        // Let the browser generate the multipart boundary
         config.headers.delete("Content-Type");
-
         config.body = body;
 
     } else if (body !== undefined) {
@@ -63,7 +60,8 @@ export async function apiClient(path, options = {}) {
         }
 
         throw new Error(
-            "Unable to connect to the server"
+            "Can't reach the server. Is the backend running?",
+            { cause: error }
         );
     }
 
@@ -89,16 +87,7 @@ export async function apiClient(path, options = {}) {
             throw error;
         }
 
-        const responseError = new Error(
-            response.ok
-                ? "Invalid response from the server"
-                : "Request failed"
-        );
-
-        responseError.status = response.status;
-        responseError.details = [];
-
-        throw responseError;
+        data = null;
     }
 
 
@@ -106,13 +95,33 @@ export async function apiClient(path, options = {}) {
 
     if (!response.ok) {
 
+        const fallback =
+            response.status >= 500 && !data?.error
+                ? "The backend is unavailable. Check the server and database connection."
+                : `Request failed (${response.status}). Please try again.`;
+
         const error = new Error(
-            data?.error?.message || "Request failed"
+            data?.error?.message || fallback
         );
 
         error.status = response.status;
         error.code = data?.error?.code;
         error.details = data?.error?.details || [];
+
+        throw error;
+    }
+
+
+    // ==================== INVALID RESPONSE ====================
+
+    if (data === null) {
+
+        const error = new Error(
+            "The server returned an unexpected response."
+        );
+
+        error.status = response.status;
+        error.details = [];
 
         throw error;
     }

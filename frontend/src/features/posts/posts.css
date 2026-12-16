@@ -249,3 +249,124 @@
 .post-actions-menu__item:hover {
     background-color: var(--color-hover);
 }
+.post-card {
+    cursor: pointer;
+}
+/* ==================== RELATED POSTS SIDEBAR ==================== */
+
+.related-posts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.related-posts h3 {
+    margin: 0;
+}
+
+.related-posts__description,
+.related-posts__empty {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+
+.related-posts__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.related-posts__list li:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.related-post-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 8px;
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.related-post-card:hover {
+    background: var(--color-hover);
+}
+
+.related-post-card__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.related-post-card h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.related-post-card__stats {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.related-post-card__image {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+.related-posts__explore {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.related-posts__explore:hover {
+    text-decoration: underline;
+}
+
+/* ==================== COMPACT POST CARD SPACING ==================== */
+
+.post-card {
+    gap: 10px;
+}
+
+.post-card > .post-card__content {
+    margin: 0;
+}
+
+.post-card > .post-image {
+    margin: 0;
+}
+
+.post-card > .post-card__actions {
+    margin-top: 2px;
+}
+
+.post-card .post-image__main {
+    max-height: 420px;
+    object-fit: contain;
+}
+
+@media (max-width: 600px) {
+    .post-card .post-image__main {
+        max-height: 320px;
+    }
+}

@@ -294,7 +294,26 @@ Contract status: user routes and JWT helpers reviewed against source code; other
 
 ---
 
-### POST `/api/communities` — Create community
+### GET `/api/communities/discover` - Discover communities
+
+**Authentication:** Optional.
+
+**Parameters:** `page`, `limit` (shared pagination); `topic` (defaults to `all`; one of `games`, `technology`, `entertainment`, `culture`, `education`, `sports`, `travel`, `business`, `lifestyle`, `discussion`, `other`).
+
+**Success - 200 OK:**
+
+- `featured`: up to six Community objects, prioritizing communities the authenticated user has not joined.
+- `topics`: array of objects containing `id`, `label`, `count` and `communities` (up to four preview Community objects per topic).
+- `communities`: paginated Community objects for the selected topic.
+- `pagination`: shared pagination object.
+
+Community objects use the same shape as the list endpoint. Rankings are based on total membership count descending, then name and ID ascending. Topics are inferred from community names and descriptions; a community may match multiple topics. This does not measure weekly visits or personal interests.
+
+**Errors:** 400 invalid topic or pagination; 401 invalid token.
+
+---
+
+### POST `/api/communities` - Create community
 
 **Authentication:** Required
 

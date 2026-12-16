@@ -7,6 +7,10 @@ export function getCommunities({ page = 1, limit = 10 } = {}) {
   return api.get(`/communities?${query}`);
 }
 
+export function discoverCommunities({ topic = "all", page = 1, limit = 10, signal } = {}) {
+  return api.get(`/communities/discover?${new URLSearchParams({ topic, page, limit })}`, { signal });
+}
+
 export const getCommunityById = (id) => api.get(`/communities/${encodeURIComponent(id)}`);
 
 export const getJoinedCommunities = () => api.get("/users/me/communities");

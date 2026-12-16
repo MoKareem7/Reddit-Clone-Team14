@@ -259,6 +259,10 @@
 }
 
 /* Dark backdrop behind the mobile drawer (hidden on big screens) */
+.sidebar-community-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; }
+.sidebar-community-summary::-webkit-details-marker { display: none; }
+.sidebar-communities-section:not([open]) .sidebar-community-summary svg { transform: rotate(-90deg); }
+
 .sidebar-overlay {
   display: none;
 }

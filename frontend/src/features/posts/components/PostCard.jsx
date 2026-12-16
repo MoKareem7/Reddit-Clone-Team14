@@ -6,7 +6,7 @@ import {
 
 import "../posts.css";
 import PostActionsMenu from "./PostActionsMenu";
-
+import { useNavigate } from "react-router-dom";
 import PostImage from "./PostImage.jsx";
 import PostVoteControls from "../../votes/PostVoteControls";
 export default function PostCard({
@@ -15,6 +15,39 @@ export default function PostCard({
     onDelete,
     onModerate
 }){
+    const navigate = useNavigate();
+
+
+    function handlePostClick(event) {
+
+        // Ignore clicks handled by another component
+        if (event.defaultPrevented) return;
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        if (!event.currentTarget.contains(target)) return;
+
+
+        // Don't navigate when clicking buttons, links or other controls
+        if (
+            target.closest(
+                "button, a, input, textarea, select, [role='button'], [role='menuitem']"
+            )
+        ) {
+            return;
+        }
+
+
+        // Allow users to select and copy post content
+        if (window.getSelection()?.toString()) {
+            return;
+        }
+
+
+        navigate(`/posts/${post.id}`);
+    }
 
     const formattedDate = new Date(
         post.createdAt
@@ -25,7 +58,9 @@ export default function PostCard({
     });
 
     return (
-        <article className="post-card">
+        <article className="post-card"
+        onClick={handlePostClick}
+        >
 
             {/* Post header */}
             <header className="post-card__header">

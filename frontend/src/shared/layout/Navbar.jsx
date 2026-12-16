@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
-    Search,
     Plus,
     Menu,
     User,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 
 import ThemeToggle from "../ui/ThemeToggle";
-
+import SearchBox from "../../features/search/SearchBox";
 
 // ==================== TEAM 1 - AUTH IMPORTS ====================
 
@@ -214,21 +213,9 @@ export default function Navbar({ onMenuClick, menuOpen }) {
             </Link>
 
 
-            {/* ==================== SEARCH ==================== */}
+            {/* ==================== TEAM 1 - SEARCH ==================== */}
 
-            <div className="search-box">
-
-                <Search size={19} />
-
-                <input
-                    type="search"
-                    placeholder="Search (coming soon)"
-                    aria-label="Search"
-                    disabled
-                />
-
-            </div>
-
+            <SearchBox />
 
             {/* ==================== NAVBAR ACTIONS ==================== */}
 

@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import {
+    ArrowLeft,
+    CalendarDays,
+    Users,
+    Plus,
+    ShieldCheck,
+    CheckCircle
+} from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { getCommunityById } from "./communitiesApi";
 import JoinLeaveButton from "./JoinLeaveButton";
@@ -31,45 +39,203 @@ export default function CommunityPage({ onMembershipChanged }) {
     onMembershipChanged?.();
   }
   return (
-    <section className="community-detail">
-      <Link
-          to="/communities"
-          className="community-back-link"
-      >
-          ← Back to communities
-      </Link>
-      <div className="community-banner">{community.bannerUrl && <img src={community.bannerUrl} alt="" />}</div>
-      <header className="community-detail-heading">
-        {community.iconUrl ? <img className="community-detail-icon" src={community.iconUrl} alt="" /> : <span className="community-placeholder community-detail-icon">{community.name[0].toUpperCase()}</span>}
-        <div><h1>r/{community.name}</h1><p>{community.memberCount} members{community.isModerator ? " | Moderator" : ""}</p></div>
-        <JoinLeaveButton key={id + ":" + (user?.id ?? user?._id ?? "guest")} community={community} onChanged={membershipChanged} />
-      </header>
-      <article className="community-about"><h2>About this community</h2><p>{community.description || "No description provided."}</p>
-        {community.createdAt && <p>Created {new Date(community.createdAt).toLocaleDateString()}</p>}
-      </article>
+      <section className="community-detail">
 
-    {/* ==================== TEAM 2 - COMMUNITY FEED ==================== */}
+          {/* ==================== BACK BUTTON ==================== */}
 
-    <section className="community-feed">
+          <Link
+              to="/communities"
+              className="community-back-link"
+          >
+              <ArrowLeft size={19} />
 
-        <div className="community-feed-heading">
+              <span>Back to communities</span>
+          </Link>
 
-            <h2>Posts</h2>
 
-            {user && community.isMember && (
-                <Link
-                    to={`/posts/create?communityId=${encodeURIComponent(id)}`}
-                    className="community-create-link"
-                >
-                    + Create Post
-                </Link>
-            )}
+          {/* ==================== COMMUNITY BANNER ==================== */}
 
-        </div>
+          <div className="community-banner">
 
-        <CommunityFeed communityId={id} />
+              {community.bannerUrl && (
+                  <img
+                      src={community.bannerUrl}
+                      alt=""
+                  />
+              )}
 
-    </section>
-    </section>
+          </div>
+
+
+          {/* ==================== COMMUNITY HEADER ==================== */}
+
+          <header className="community-detail-heading">
+
+              {community.iconUrl ? (
+
+                  <img
+                      className="community-detail-icon"
+                      src={community.iconUrl}
+                      alt=""
+                  />
+
+              ) : (
+
+                  <span className="community-placeholder community-detail-icon">
+                      {community.name[0].toUpperCase()}
+                  </span>
+
+              )}
+
+              <div className="community-detail-identity">
+
+                  <h1>r/{community.name}</h1>
+
+              </div>
+
+
+              {/* ==================== COMMUNITY ACTIONS ==================== */}
+
+              <div className="community-header-actions">
+
+                  {user && community.isMember && (
+
+                      <Link
+                          to={`/posts/create?communityId=${encodeURIComponent(id)}`}
+                          className="community-create-post-link"
+                      >
+                          <Plus size={19} />
+
+                          <span>Create Post</span>
+                      </Link>
+
+                  )}
+
+                  <JoinLeaveButton
+                      key={id + ":" + (user?.id ?? user?._id ?? "guest")}
+                      community={community}
+                      onChanged={membershipChanged}
+                  />
+
+              </div>
+
+          </header>
+
+
+          {/* ==================== COMMUNITY BODY ==================== */}
+
+          <div className="community-body">
+
+              {/* ==================== TEAM 2 - COMMUNITY FEED ==================== */}
+
+              <section
+                  className="community-feed"
+                  aria-label="Community posts"
+              >
+
+                  <CommunityFeed communityId={id} />
+
+              </section>
+
+
+              {/* ==================== COMMUNITY INFORMATION ==================== */}
+
+              <aside
+                  className="community-info-panel"
+                  aria-label="About this community"
+              >
+
+                  <h2>About this community</h2>
+
+                  <p className="community-info-description">
+                      {community.description ||
+                          "No description provided."}
+                  </p>
+
+
+                  <div className="community-info-divider" />
+
+
+                  {/* Member count */}
+
+                  <div className="community-info-members">
+
+                      <Users size={20} />
+
+                      <div>
+
+                          <strong>
+                              {community.memberCount.toLocaleString()}
+                          </strong>
+
+                          <span>
+                              {community.memberCount === 1
+                                  ? "Member"
+                                  : "Members"}
+                          </span>
+
+                      </div>
+
+                  </div>
+
+
+                  {/* Creation date */}
+
+                  {community.createdAt && (
+
+                      <div className="community-info-row">
+
+                          <CalendarDays size={18} />
+
+                          <span>
+                              Created{" "}
+                              {new Date(
+                                  community.createdAt
+                              ).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric"
+                              })}
+                          </span>
+
+                      </div>
+
+                  )}
+
+
+                  {/* Membership status */}
+
+                  {community.isMember && (
+
+                      <div className="community-info-row">
+
+                          <CheckCircle size={18} />
+
+                          <span>Joined</span>
+
+                      </div>
+
+                  )}
+
+
+                  {/* Moderator status */}
+
+                  {community.isModerator && (
+
+                      <div className="community-info-row">
+
+                          <ShieldCheck size={18} />
+
+                          <span>Community moderator</span>
+
+                      </div>
+
+                  )}
+
+              </aside>
+
+          </div>
+
+      </section>
   );
 }

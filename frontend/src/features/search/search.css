@@ -1,0 +1,22 @@
+.search-results h1 { overflow-wrap: anywhere; }
+.search-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--color-border); padding-bottom: 12px; }
+.search-tabs button { padding: 10px 16px; border-radius: var(--radius-pill); font-weight: 600; }
+.search-tabs button[aria-pressed="true"] { background: var(--color-active); }
+.search-count { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.search-box > button { display: flex; align-items: center; flex-shrink: 0; color: inherit; }
+.search-box > button:disabled { cursor: default; }
+.community-search-box { margin: 0; max-width: 100%; }
+.autocomplete-search { position: relative; }
+.search-suggestions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: var(--z-dropdown); max-height: min(70vh, 500px); overflow-y: auto; background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); color: var(--color-text); padding: 6px; }
+.community-search-box .search-suggestions { z-index: 40; }
+.suggestion-heading, .suggestion-status { padding: 8px 12px; margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.suggestion-heading { font-weight: 600; }
+.suggestion-option { display: flex; align-items: center; gap: 12px; padding: 9px 12px; cursor: pointer; border-radius: var(--radius-md); min-height: 42px; }
+.suggestion-option:hover, .suggestion-option[aria-selected="true"] { background: var(--color-hover); }
+.suggestion-option img, .suggestion-avatar { height: 34px; width: 34px; flex: 0 0 34px; object-fit: cover; border-radius: 50%; }
+.suggestion-avatar { display: grid; place-items: center; font-weight: 700; background: var(--color-surface-input); }
+.suggestion-text { min-width: 0; }
+.suggestion-text strong, .suggestion-text small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suggestion-text small { color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.suggestion-full { border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.suggestion-full svg { flex-shrink: 0; }

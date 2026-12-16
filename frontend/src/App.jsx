@@ -7,7 +7,8 @@ import {
     Route,
     Routes,
     useLocation,
-    useNavigate
+    useNavigate,
+    matchPath
 } from "react-router-dom";
 
 import MainLayout from "./shared/layout/MainLayout";
@@ -34,7 +35,11 @@ import CreateCommunityModal from "./features/communities/CreateCommunityModal";
 import {
     getJoinedCommunities
 } from "./features/communities/communitiesApi";
+import PopularCommunities from "./features/communities/PopularCommunities";
 
+// ==================== TEAM 1 - SEARCH IMPORTS ====================
+
+import SearchResultsPage from "./features/search/SearchResultsPage";
 
 // ==================== TEAM 2 - POST IMPORTS ====================
 
@@ -46,7 +51,7 @@ import SinglePostPage from "./features/posts/pages/SinglePostPage.jsx";
 // ==================== TEAM 2 - FEED IMPORTS ====================
 
 import HomeFeedPage from "./features/feed/pages/HomeFeedPage";
-
+import RelatedPosts from "./features/posts/components/RelatedPosts";
 
 // ==================== SHARED APP ====================
 
@@ -69,7 +74,14 @@ function App() {
 
     const navigate = useNavigate();
     const location = useLocation();
+    const singlePostMatch = matchPath(
+        "/posts/:id",
+        location.pathname
+    );
 
+    const isSinglePostPage =
+        Boolean(singlePostMatch) &&
+        !matchPath("/posts/create", location.pathname);
     const creating =
         location.pathname === "/communities/create";
 
@@ -171,14 +183,25 @@ function App() {
                         <MainLayout
                             {...layoutProps}
                             rightSidebar={
+
                                 location.pathname === "/" ? (
 
-                                    <div>
-                                        <h3>About Team 14</h3>
-                                        <p>
-                                            Discover communities and discussions.
-                                        </p>
-                                    </div>
+                                    <PopularCommunities />
+
+                                ) : isSinglePostPage ? (
+
+                                    loading ? (
+
+                                        <p>Checking session...</p>
+
+                                    ) : (
+
+                                        <RelatedPosts
+                                            key={`${singlePostMatch.params.id}-${user?.id ?? user?._id ?? "guest"}`}
+                                            postId={singlePostMatch.params.id}
+                                        />
+
+                                    )
 
                                 ) : null
                             }
@@ -251,7 +274,11 @@ function App() {
 
                                 <Route
                                     path="/communities"
-                                    element={<CommunitiesPage />}
+                                    element={
+                                        <CommunitiesPage
+                                            onMembershipChanged={refresh}
+                                        />
+                                    }
                                 />
 
                                 <Route
@@ -260,7 +287,9 @@ function App() {
 
                                         <>
 
-                                            <CommunitiesPage />
+                                            <CommunitiesPage
+                                                onMembershipChanged={refresh}
+                                            />
 
                                             {loading ? (
 
@@ -319,6 +348,12 @@ function App() {
                                             onMembershipChanged={refresh}
                                         />
                                     }
+                                />
+                                {/* ==================== TEAM 1 - SEARCH ROUTES ==================== */}
+
+                                <Route
+                                    path="/search"
+                                    element={<SearchResultsPage />}
                                 />
 
 
