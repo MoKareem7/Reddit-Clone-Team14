@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import MainLayout from "../../shared/layout/MainLayout";
 import { useAuth } from "../auth/AuthContext";
 import { getUser } from "./usersApi";
@@ -113,6 +113,11 @@ export default function ProfilePage({ layoutProps = {} }) {
             <h1 className="profile__title">{profile.displayName || profile.username}</h1>
             <p className="profile__handle">u/{profile.username}</p>
           </div>
+          {me && !isOwnProfile && (
+            <Link className="profile-chat-button" to={`/chat/${profile.id}`}>
+              Chat
+            </Link>
+          )}
         </header>
 
         <nav className="profile__tabs" aria-label="Profile sections">

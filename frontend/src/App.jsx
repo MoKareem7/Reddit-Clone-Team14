@@ -9,6 +9,7 @@ import CommunitiesPage from "./features/communities/CommunitiesPage";
 import CommunityPage from "./features/communities/CommunityPage";
 import CreateCommunityModal from "./features/communities/CreateCommunityModal";
 import SearchResultsPage from "./features/search/SearchResultsPage";
+import ChatPage from "./features/chat/ChatPage";
 import { getJoinedCommunities } from "./features/communities/communitiesApi";
 
 function App() {
@@ -42,6 +43,7 @@ function App() {
         <Route path="/communities/create" element={<><CommunitiesPage onMembershipChanged={refresh} />{loading ? <p>Checking session...</p> : !user ? <p><button onClick={openLogin}>Log in to create a community</button> or <Link to="/communities">cancel</Link>.</p> : <CreateCommunityModal onClose={() => navigate("/communities")} onCreated={community => { refresh(); navigate("/communities/" + community.id); }} />}</>} />
         <Route path="/communities/:id" element={<CommunityPage onMembershipChanged={refresh} />} />
         <Route path="/search" element={<SearchResultsPage />} />
+        <Route path="/chat/:userId?" element={<ChatPage />} />
         <Route path="*" element={<p>This page is not available yet. <Link to="/">Home</Link></p>} />
           </Routes>
         </MainLayout>} />

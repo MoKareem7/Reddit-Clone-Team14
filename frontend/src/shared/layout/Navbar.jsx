@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Menu, User, LogOut } from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Menu, User, LogOut, MessageCircle } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import ThemeToggle from "../ui/ThemeToggle";
 import SearchBox from "../../features/search/SearchBox";
@@ -106,8 +106,12 @@ export default function Navbar({ onMenuClick, menuOpen }) {
       {/* Right side: Member A */}
       <div className="navbar-actions">
         {loading ? null : user ? (
-          // Logged in: avatar menu
-          <UserMenu user={user} />
+          <>
+            <NavLink to="/chat" className="navbar-chat-link" aria-label="Chats" title="Chats">
+              <MessageCircle size={22} aria-hidden="true" />
+            </NavLink>
+            <UserMenu user={user} />
+          </>
         ) : (
           // Logged out: Log In button (opens the popup)
           <button type="button" className="login-button" onClick={openLogin}>
