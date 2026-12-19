@@ -40,6 +40,7 @@ import PopularCommunities from "./features/communities/PopularCommunities";
 // ==================== TEAM 1 - SEARCH IMPORTS ====================
 
 import SearchResultsPage from "./features/search/SearchResultsPage";
+import ChatPage from "./features/chat/ChatPage";
 
 // ==================== TEAM 2 - POST IMPORTS ====================
 
@@ -355,6 +356,8 @@ function App() {
                                     path="/search"
                                     element={<SearchResultsPage />}
                                 />
+
+                                <Route path="/chat/:userId?" element={<ChatPage />} />
 
 
                                 {/* ==================== SHARED FALLBACK ==================== */}

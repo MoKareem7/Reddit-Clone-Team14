@@ -1,6 +1,7 @@
 // ==================== SHARED IMPORTS ====================
 
 import express from "express";
+import chatRoutes from "./modules/chat/chat.routes.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 
@@ -66,6 +67,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/communities", communitiesRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/chat", chatRoutes);
 
 // ==================== TEAM 2 - ROUTES ====================
 

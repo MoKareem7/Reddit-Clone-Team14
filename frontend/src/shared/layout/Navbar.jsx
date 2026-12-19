@@ -1,13 +1,14 @@
 // ==================== SHARED IMPORTS ====================
 
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import {
     Plus,
     Menu,
     User,
-    LogOut
+    LogOut,
+    MessageCircle
 } from "lucide-react";
 
 import ThemeToggle from "../ui/ThemeToggle";
@@ -248,6 +249,11 @@ export default function Navbar({ onMenuClick, menuOpen }) {
                             <span>Create community</span>
                         </Link>
 
+
+                        {/* TEAM 1 - CHAT */}
+                        <NavLink to="/chat" className="navbar-chat-link" aria-label="Chats" title="Chats">
+                            <MessageCircle size={22} aria-hidden="true" />
+                        </NavLink>
 
                         {/* TEAM 1 - USER MENU */}
 
