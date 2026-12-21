@@ -1,4 +1,6 @@
 import Comment from './comment.model.js'
+import Post from '../posts/post.model.js'
+import Community from '../communities/community.model.js'
 import { active, activeComment, postContext, result, serialize } from './comment-store.js'
 import { authenticate, checkId, fail } from '../../shared/middleware/interactions.js'
 
@@ -12,6 +14,27 @@ function content(req) {
 
 export function registerCommentRoutes(app) {
   const thread = '/api/posts/:id/comments'
+  // Profile Comments tab: a user's active comments, newest first,
+  // each with the post/community it belongs to. Guests can read.
+  app.get('/api/users/:id/comments', authenticate, checkId, async (req, res) => {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100)
+    const rows = await Comment.find({ authorId: req.params.id, ...active })
+      .sort({ createdAt: -1, _id: -1 }).limit(limit)
+    const posts = await Post.find({ _id: { $in: rows.map(r => r.postId) }, status: 'active' })
+      .select('title communityId')
+    const postById = new Map(posts.map(post => [String(post._id), post]))
+    const communities = await Community.find({ _id: { $in: posts.map(post => post.communityId) } })
+      .select('name')
+    const communityById = new Map(communities.map(c => [String(c._id), c]))
+    const visible = rows.filter(row => postById.has(String(row.postId)))
+    const comments = await serialize(visible, { viewerId: req.user?.id, moderator: false })
+    res.json({ comments: comments.map(comment => {
+      const post = postById.get(comment.postId)
+      const community = communityById.get(String(post.communityId))
+      return { ...comment, post: { id: String(post._id), title: post.title,
+        community: community ? { id: String(community._id), name: community.name } : null } }
+    }) })
+  })
   const item = '/api/comments/:id'
   app.get(thread, authenticate, checkId, async (req, res) => {
     const postId = req.params.id

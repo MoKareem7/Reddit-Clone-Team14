@@ -22,3 +22,11 @@
   .comments-section textarea { font-size: 16px; }
   .comments-section .btn { min-height: 40px; }
 }
+
+/* Profile Comments tab */
+.user-comments { list-style: none; margin: 0; padding: 0; display: grid; }
+.user-comment { padding: var(--space-3, 12px) 0; overflow-wrap: anywhere; }
+.user-comment + .user-comment { border-top: 1px solid var(--color-border); }
+.user-comment__context { margin: 0; font-size: 13px; color: var(--color-text-secondary, #576f76); }
+.user-comment__context a { font-weight: 600; }
+.user-comment__body { margin: 6px 0 0; white-space: pre-wrap; }
