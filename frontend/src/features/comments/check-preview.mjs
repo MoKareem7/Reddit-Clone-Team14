@@ -29,7 +29,7 @@ try {
     return records.filter(row => row.status === 'active').length
   }
   await page.route('https://fonts.googleapis.com/**', route => route.abort())
-  await page.route('**/api/**', async route => {
+  await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const req = route.request()
     const [, , resource, id] = new URL(req.url()).pathname.split('/')
     if (req.method() === 'GET') {
