@@ -1,13 +1,18 @@
 import { v2 as cloudinary } from "cloudinary";
 import { fileTypeFromBuffer } from "file-type";
 
-import { AppError } from "../../shared/utils/AppError.js";
+import { AppError } from "./AppError.js";
 
 
 const ALLOWED_FORMATS = ["jpg", "png", "webp"];
+const IMAGE_FOLDERS = new Set(["posts", "avatars", "community-icons", "community-banners"]);
 
 
-export async function uploadPostImage(file) {
+export async function uploadImageToCloudinary(file, kind = "posts") {
+
+    if (!IMAGE_FOLDERS.has(kind)) {
+        throw new AppError(400, "Invalid image category");
+    }
 
     if (!file || !file.buffer?.length) {
         throw new AppError(400, "Please select an image");
@@ -61,7 +66,7 @@ export async function uploadPostImage(file) {
             const stream = cloudinary.uploader.upload_stream(
                 {
                     resource_type: "image",
-                    folder: "reddit-clone/posts",
+                    folder: `reddit-clone/${kind}`,
                     allowed_formats: ALLOWED_FORMATS,
                     timeout: 20000
                 },

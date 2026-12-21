@@ -13,7 +13,7 @@ import {
     receiveImage,
     uploadImage,
     imageRateLimiter
-} from "./postImage.controller.js";
+} from "../../shared/middleware/imageUpload.js";
 
 const router = Router();
 

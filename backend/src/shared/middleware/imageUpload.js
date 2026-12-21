@@ -1,10 +1,10 @@
 import multer from "multer";
 
-import { AppError } from "../../shared/utils/AppError.js";
+import { AppError } from "../utils/AppError.js";
 
 import {
-    uploadPostImage
-} from "./postImage.service.js";
+    uploadImageToCloudinary
+} from "../utils/uploadImage.js";
 
 const uploadRequests = new Map();
 
@@ -87,7 +87,7 @@ export function receiveImage(req, res, next) {
 // Upload the image
 export async function uploadImage(req, res) {
 
-    const result = await uploadPostImage(req.file);
+    const result = await uploadImageToCloudinary(req.file, req.params.kind);
 
     res.status(201).json(result);
 }

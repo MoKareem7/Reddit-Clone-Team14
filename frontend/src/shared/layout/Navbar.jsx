@@ -1,14 +1,16 @@
 // ==================== SHARED IMPORTS ====================
 
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
 
 import {
     Plus,
     Menu,
     User,
     LogOut,
-    MessageCircle
+    MessageCircle,
+    Search,
+    X
 } from "lucide-react";
 
 import ThemeToggle from "../ui/ThemeToggle";
@@ -183,35 +185,49 @@ export default function Navbar({ onMenuClick, menuOpen }) {
         openLogin
     } = useAuth();
 
+    const communityMatch = useMatch("/communities/:id");
+    const communityId = communityMatch?.params.id;
+    const communityPage = Boolean(communityId && communityId !== "create");
+    const [searchCommunityId, setSearchCommunityId] = useState(null);
+    const searchOpen = communityPage && searchCommunityId === communityId;
+    const navbarRef = useRef(null);
+
+    useEffect(() => {
+        if (searchOpen && window.matchMedia("(max-width: 767px)").matches) {
+            navbarRef.current?.querySelector(".search-box input")?.focus();
+        }
+    }, [searchOpen]);
 
     return (
 
-        <header className="navbar">
+        <header ref={navbarRef} className={`navbar${communityPage ? " navbar--community" : ""}${searchOpen ? " navbar--search-open" : ""}`}>
 
-            {/* ==================== SIDEBAR TOGGLE ==================== */}
+            <div className="navbar-brand-group">
+                {/* ==================== SIDEBAR TOGGLE ==================== */}
 
-            <button
-                type="button"
-                className="menu-button"
-                onClick={onMenuClick}
-                aria-label="Toggle menu"
-                aria-expanded={menuOpen}
-            >
-                <Menu size={22} />
-            </button>
+                <button
+                    type="button"
+                    className="menu-button"
+                    onClick={onMenuClick}
+                    aria-label="Toggle menu"
+                    aria-expanded={menuOpen}
+                >
+                    <Menu size={22} />
+                </button>
 
 
-            {/* ==================== BRAND ==================== */}
+                {/* ==================== BRAND ==================== */}
 
-            <Link to="/" className="brand">
+                <Link to="/" className="brand" aria-label="Team 14 home">
 
-                <span className="brand-logo">T</span>
+                    <span className="brand-logo">T</span>
 
-                <span className="brand-name">
-                    Team 14
-                </span>
+                    <span className="brand-name">
+                        Team 14
+                    </span>
 
-            </Link>
+                </Link>
+            </div>
 
 
             {/* ==================== TEAM 1 - SEARCH ==================== */}
@@ -221,6 +237,18 @@ export default function Navbar({ onMenuClick, menuOpen }) {
             {/* ==================== NAVBAR ACTIONS ==================== */}
 
             <div className="navbar-actions">
+
+                {communityPage && (
+                    <button
+                        type="button"
+                        className="community-search-toggle"
+                        aria-label={searchOpen ? "Close search" : "Open search"}
+                        aria-expanded={searchOpen}
+                        onClick={() => setSearchCommunityId(searchOpen ? null : communityId)}
+                    >
+                        {searchOpen ? <X size={20} /> : <Search size={20} />}
+                    </button>
+                )}
 
                 {loading ? null : user ? (
 
@@ -232,21 +260,10 @@ export default function Navbar({ onMenuClick, menuOpen }) {
                             to="/posts/create"
                             className="create-button"
                             aria-label="Create post"
+                            title="Create post"
                         >
                             <Plus size={19} />
                             <span>Create post</span>
-                        </Link>
-
-
-                        {/* TEAM 1 - CREATE COMMUNITY */}
-
-                        <Link
-                            to="/communities/create"
-                            className="create-button"
-                            aria-label="Create community"
-                        >
-                            <Plus size={19} />
-                            <span>Create community</span>
                         </Link>
 
 
@@ -277,7 +294,7 @@ export default function Navbar({ onMenuClick, menuOpen }) {
                             className="login-button"
                             onClick={openLogin}
                         >
-                            <User size={18} />
+                            <User size={18} aria-hidden="true" />
                             <span>Log In</span>
                         </button>
 

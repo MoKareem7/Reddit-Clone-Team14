@@ -5,3 +5,7 @@
 .vote-buttons .icon-btn:last-child[aria-pressed="true"] { color: var(--color-downvote); background: var(--color-downvote-bg); }
 .vote-buttons[aria-busy="true"] { opacity: .65; }
 .vote-buttons [aria-disabled="true"] { cursor: wait; }
+
+@media (max-width: 767px) {
+  .vote-buttons .icon-btn { width: 44px; height: 44px; }
+}

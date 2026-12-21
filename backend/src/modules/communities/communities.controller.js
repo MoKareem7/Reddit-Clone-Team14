@@ -23,6 +23,12 @@ export async function getCommunityById(req, res) {
   res.status(200).json({ community });
 }
 
+// PATCH /api/communities/:id/images
+export async function updateImages(req, res) {
+  const community = await communitiesService.updateImages(req.params.id, req.user._id, req.body);
+  res.json({ community });
+}
+
 // GET /api/users/me/communities
 export async function getJoinedCommunities(req, res) {
   const communities = await communitiesService.getJoinedCommunities(req.user._id);

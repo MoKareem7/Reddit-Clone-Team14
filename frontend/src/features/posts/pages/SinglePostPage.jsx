@@ -4,6 +4,7 @@ import {
     Link
 } from "react-router-dom";
 
+import { ArrowLeft, Hash } from "lucide-react";
 import { usePost } from "../hooks/usePost.js";
 
 import PostActions from "../components/PostActions.jsx";
@@ -92,25 +93,25 @@ export default function SinglePostPage({
     return (
         <section className="single-post-page">
 
-            <Link
-                to="/"
-                className="single-post-page__back"
-            >
-                Back to feed
-            </Link>
-
-
             <article className="single-post">
 
                 {/* Post information */}
 
                 <header className="single-post__header">
-
-                    <div className="single-post__community">
+                    <Link to="/" className="single-post-page__back" aria-label="Back to feed" title="Back to feed">
+                        <ArrowLeft size={20} />
+                    </Link>
+                    <span className="single-post__community-icon" aria-hidden="true">
+                        {post.community.iconUrl ? (
+                            <img src={post.community.iconUrl} alt="" />
+                        ) : (
+                            <Hash size={20} />
+                        )}
+                    </span>
+                    <Link to={`/communities/${post.communityId}`} className="single-post__community">
 
                         r/{post.community.name}
-
-                    </div>
+                    </Link>
 
 
                     <div className="single-post__metadata">

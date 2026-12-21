@@ -9,6 +9,8 @@ export default function ThemeToggle() {
       type="button"
       className="dropdown__item"
       role="switch"
+      aria-label="Dark mode"
+      title="Dark mode"
       aria-checked={isDark}
       onClick={toggleTheme}
     >

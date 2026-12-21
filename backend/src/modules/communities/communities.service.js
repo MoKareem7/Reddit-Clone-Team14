@@ -75,6 +75,33 @@ async function findCommunity(id) {
   return community;
 }
 
+// PATCH /api/communities/:id/images (community creator only)
+export async function updateImages(id, userId, data = {}) {
+  const community = await findCommunity(id);
+
+  if (String(community.creatorId) !== String(userId)) {
+    throw new AppError(403, "Only the community moderator can update its images");
+  }
+
+  const updates = {};
+  for (const field of ["iconUrl", "bannerUrl"]) {
+    if (data?.[field] === undefined) continue;
+    const value = data[field];
+    if (typeof value !== "string" || (value.trim() && !/^https?:\/\/\S+$/i.test(value.trim()))) {
+      throw new AppError(400, "Invalid image URL", { field });
+    }
+    updates[field] = value.trim();
+  }
+
+  if (!Object.keys(updates).length) {
+    throw new AppError(400, "Select an image to update");
+  }
+
+  Object.assign(community, updates);
+  await community.save();
+  return serializeCommunity(community, userId);
+}
+
 // GET /api/communities
 export async function getCommunities(query = {}, userId = null) {
   const { page, limit, skip } = parsePagination(query);

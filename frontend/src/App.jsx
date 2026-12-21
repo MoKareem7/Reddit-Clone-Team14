@@ -30,7 +30,7 @@ import ProfilePage from "./features/users/ProfilePage";
 
 import CommunitiesPage from "./features/communities/CommunitiesPage";
 import CommunityPage from "./features/communities/CommunityPage";
-import CreateCommunityModal from "./features/communities/CreateCommunityModal";
+import CommunityFormModal from "./features/communities/CommunityFormModal";
 
 import {
     getJoinedCommunities
@@ -183,6 +183,7 @@ function App() {
 
                         <MainLayout
                             {...layoutProps}
+                            showRightSidebarOnMobile={isSinglePostPage}
                             rightSidebar={
 
                                 location.pathname === "/" ? (
@@ -200,6 +201,7 @@ function App() {
                                         <RelatedPosts
                                             key={`${singlePostMatch.params.id}-${user?.id ?? user?._id ?? "guest"}`}
                                             postId={singlePostMatch.params.id}
+                                            onMembershipChanged={refresh}
                                         />
 
                                     )
@@ -319,12 +321,12 @@ function App() {
 
                                             ) : (
 
-                                                <CreateCommunityModal
+                                                <CommunityFormModal
                                                     onClose={() =>
                                                         navigate("/communities")
                                                     }
 
-                                                    onCreated={community => {
+                                                    onSaved={community => {
 
                                                         refresh();
 

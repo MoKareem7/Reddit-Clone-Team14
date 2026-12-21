@@ -1,5 +1,5 @@
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import FeedSkeleton from "./FeedSkeleton";
 
@@ -29,6 +29,7 @@ export default function Feed({
 
 
     const sentinelRef = useRef(null);
+    const [compact, setCompact] = useState(() => window.matchMedia("(min-width: 960px)").matches);
 
 
     // Automatic infinite scrolling
@@ -70,7 +71,7 @@ export default function Feed({
 
     return (
         <section
-            className="feed"
+            className={`feed${compact ? " feed--compact" : ""}`}
             aria-label="Post feed"
             aria-busy={loading}
         >
@@ -79,6 +80,8 @@ export default function Feed({
             <SortBar
                 sort={sort}
                 onSortChange={changeSort}
+                compact={compact}
+                onToggleView={() => setCompact(value => !value)}
             />
 
 

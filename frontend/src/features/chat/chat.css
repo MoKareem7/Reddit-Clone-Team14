@@ -250,3 +250,10 @@
     margin: var(--space-1);
   }
 }
+
+@media (max-width: 620px) {
+  .chat-layout { min-height: 350px; }
+  .chat-form input { font-size: 16px; }
+  .chat-messages { padding: var(--space-3); }
+  .chat-message p { margin-bottom: 0; }
+}

@@ -11,6 +11,7 @@ import {
 import { useAuth } from "../auth/AuthContext";
 import { getCommunityById } from "./communitiesApi";
 import JoinLeaveButton from "./JoinLeaveButton";
+import CommunityFormModal from "./CommunityFormModal";
 import "./communities.css";
 import CommunityFeed from "../feed/components/CommunityFeed";
 
@@ -19,6 +20,9 @@ export default function CommunityPage({ onMembershipChanged }) {
   const { user, loading: authLoading } = useAuth();
   const [result, setResult] = useState(null);
   const [revision, setRevision] = useState(0);
+  const [editingCommunityId, setEditingCommunityId] = useState(null);
+  const [aboutCommunityId, setAboutCommunityId] = useState(null);
+  const showAbout = aboutCommunityId === id;
   useEffect(() => {
     if (authLoading) return;
     let active = true;
@@ -39,7 +43,7 @@ export default function CommunityPage({ onMembershipChanged }) {
     onMembershipChanged?.();
   }
   return (
-      <section className="community-detail">
+      <section className="community-detail" data-panel={showAbout ? "about" : "feed"}>
 
           {/* ==================== BACK BUTTON ==================== */}
 
@@ -90,6 +94,9 @@ export default function CommunityPage({ onMembershipChanged }) {
               <div className="community-detail-identity">
 
                   <h1>r/{community.name}</h1>
+                  <p className="community-mobile-members">
+                      {community.memberCount.toLocaleString()} {community.memberCount === 1 ? "member" : "members"}
+                  </p>
 
               </div>
 
@@ -111,6 +118,13 @@ export default function CommunityPage({ onMembershipChanged }) {
 
                   )}
 
+                  {community.isModerator && (
+                      <button type="button" className="community-create-post-link"
+                          onClick={() => setEditingCommunityId(id)}>
+                          Edit images
+                      </button>
+                  )}
+
                   <JoinLeaveButton
                       key={id + ":" + (user?.id ?? user?._id ?? "guest")}
                       community={community}
@@ -121,6 +135,15 @@ export default function CommunityPage({ onMembershipChanged }) {
 
           </header>
 
+
+          <div className="community-mobile-tabs" role="group" aria-label="Community sections">
+              <button type="button" aria-pressed={!showAbout} onClick={() => setAboutCommunityId(null)}>
+                  Feed
+              </button>
+              <button type="button" aria-pressed={showAbout} onClick={() => setAboutCommunityId(id)}>
+                  About
+              </button>
+          </div>
 
           {/* ==================== COMMUNITY BODY ==================== */}
 
@@ -133,7 +156,7 @@ export default function CommunityPage({ onMembershipChanged }) {
                   aria-label="Community posts"
               >
 
-                  <CommunityFeed communityId={id} />
+                  <CommunityFeed key={community.iconUrl} communityId={id} />
 
               </section>
 
@@ -235,6 +258,15 @@ export default function CommunityPage({ onMembershipChanged }) {
               </aside>
 
           </div>
+
+          {community.isModerator && editingCommunityId === id && (
+              <CommunityFormModal key={id} community={community}
+                  onClose={() => setEditingCommunityId(null)}
+                  onSaved={updated => {
+                      membershipChanged(updated);
+                      setEditingCommunityId(null);
+                  }} />
+          )}
 
       </section>
   );

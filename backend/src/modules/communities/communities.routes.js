@@ -9,6 +9,7 @@ router.get("/", optionalAuth, controller.getCommunities);
 router.post("/", requireAuth, controller.createCommunity);
 router.get("/discover", optionalAuth, controller.discover);
 router.get("/:id", optionalAuth, controller.getCommunityById);
+router.patch("/:id/images", requireAuth, controller.updateImages);
 router.post("/:id/join", requireAuth, controller.joinCommunity);
 router.delete("/:id/join", requireAuth, controller.leaveCommunity);
 

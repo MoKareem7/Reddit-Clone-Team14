@@ -19,9 +19,9 @@
   /* ---------- Neutrals (light) ---------- */
   --color-bg: #ffffff;               /* page background */
   --color-surface: #ffffff;          /* cards, navbar, sidebar */
-  --color-surface-weak: #f6f8f9;     /* right-rail cards, subtle panels */
+  --color-surface-weak: #f5f6f7;     /* right-rail cards, subtle panels */
   --color-surface-raised: #ffffff;   /* dropdowns, popovers, modals */
-  --color-surface-input: #e5ebee;    /* search bar, inputs */
+  --color-surface-input: #eef0f2;    /* search bar, inputs */
   --color-hover: #e2e7e9;            /* hover on nav items / icon buttons */
   --color-active: #e5ebee;           /* selected sidebar item */
   --color-secondary-btn: #e5ebee;    /* grey pill buttons (vote, comment, share) */
@@ -86,11 +86,11 @@
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
 
   /* ---------- Layout ---------- */
-  --navbar-height: 56px;
+  --navbar-height: 60px;
   --sidebar-width: 272px;
-  --right-rail-width: 316px;
-  --content-max-width: 1120px;   /* feed + right rail */
-  --feed-max-width: 756px;
+  --right-rail-width: 312px;
+  --content-max-width: 1280px;   /* feed + right rail */
+  --feed-max-width: 920px;
   --search-max-width: 560px;
   --control-height: 40px;        /* search bar, nav items, buttons */
   --control-height-sm: 32px;
@@ -115,10 +115,10 @@
 [data-theme="dark"] {
   --color-bg: #0e1113;
   --color-surface: #0e1113;
-  --color-surface-weak: #04090a;
+  --color-surface-weak: #181d21;
   --color-surface-raised: #181c1f;
-  --color-surface-input: #2a3236;
-  --color-hover: #1a282d;
+  --color-surface-input: #252c32;
+  --color-hover: #242c32;
   --color-active: #2a3236;
   --color-secondary-btn: #2a3236;
   --color-secondary-btn-hover: #333d42;

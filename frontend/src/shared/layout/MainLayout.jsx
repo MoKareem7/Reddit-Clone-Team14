@@ -3,7 +3,7 @@ import { useState } from "react";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
-export default function MainLayout({ children, rightSidebar, communities = [], communityError }) {
+export default function MainLayout({ children, rightSidebar, showRightSidebarOnMobile = false, communities = [], communityError }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -18,7 +18,7 @@ export default function MainLayout({ children, rightSidebar, communities = [], c
           <button className="sidebar-overlay"
             onClick={() => setMenuOpen(false)} aria-label="Close menu" />
         )}
-        <div className={`content-layout ${rightSidebar ? "with-right" : ""}`}>
+        <div className={`content-layout${rightSidebar ? " with-right" : ""}${showRightSidebarOnMobile ? " content-layout--stack-right" : ""}`}>
           <main className="main-content">{children}</main>
           {rightSidebar && <aside className="right-sidebar">{rightSidebar}</aside>}
         </div>

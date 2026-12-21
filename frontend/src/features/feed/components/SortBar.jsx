@@ -1,5 +1,5 @@
 
-import { Clock, TrendingUp } from "lucide-react";
+import { Clock, TrendingUp, List, LayoutGrid } from "lucide-react";
 
 import "../feed.css";
 
@@ -18,7 +18,9 @@ const sortOptions = [
 
 export default function SortBar({
     sort,
-    onSortChange
+    onSortChange,
+    compact,
+    onToggleView
 }) {
     return (
         <div
@@ -48,6 +50,17 @@ export default function SortBar({
                     </button>
                 );
             })}
+            <button
+                type="button"
+                className="sort-bar__button sort-bar__view"
+                aria-label="Compact view"
+                aria-pressed={compact}
+                title={compact ? "Switch to card view" : "Switch to compact view"}
+                onClick={onToggleView}
+            >
+                {compact ? <LayoutGrid size={18} /> : <List size={18} />}
+                <span>{compact ? "Cards" : "Compact"}</span>
+            </button>
         </div>
     );
 }

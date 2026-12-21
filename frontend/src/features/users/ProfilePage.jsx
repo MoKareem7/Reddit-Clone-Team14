@@ -86,11 +86,6 @@ export default function ProfilePage({ layoutProps = {} }) {
     <section className="profile-card" aria-label="About">
       <div className="profile-card__header">
         <h2 className="profile-card__name">{profile.displayName || profile.username}</h2>
-        {isOwnProfile && (
-          <button type="button" className="profile-edit-button" onClick={() => setEditing(true)}>
-            Edit profile
-          </button>
-        )}
       </div>
 
       {profile.bio && <p className="profile-card__bio">{profile.bio}</p>}
@@ -114,12 +109,19 @@ export default function ProfilePage({ layoutProps = {} }) {
             <h1 className="profile__title">{profile.displayName || profile.username}</h1>
             <p className="profile__handle">u/{profile.username}</p>
           </div>
+          {isOwnProfile && (
+            <button type="button" className="profile-edit-button" onClick={() => setEditing(true)}>
+              Edit profile
+            </button>
+          )}
           {me && !isOwnProfile && (
             <Link className="profile-chat-button" to={`/chat/${profile.id}`}>
               Chat
             </Link>
           )}
         </header>
+
+        <div className="profile-about-mobile">{aboutCard}</div>
 
         <nav className="profile__tabs" aria-label="Profile sections">
           {TABS.map((tab) => (

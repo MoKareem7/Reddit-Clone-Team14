@@ -4,6 +4,8 @@ import express from "express";
 import chatRoutes from "./modules/chat/chat.routes.js";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import { requireAuth } from "./shared/middleware/requireAuth.js";
+import { imageRateLimiter, receiveImage, uploadImage } from "./shared/middleware/imageUpload.js";
 
 import {
     errorHandler,
@@ -59,6 +61,10 @@ app.get("/api/health", (req, res) => {
         message: "Reddit backend is working!"
     });
 });
+
+
+// Shared image uploads (posts, avatars and community images).
+app.post("/api/images/:kind", requireAuth, imageRateLimiter, receiveImage, uploadImage);
 
 
 // ==================== TEAM 1 - ROUTES ====================
