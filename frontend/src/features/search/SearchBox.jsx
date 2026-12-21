@@ -87,6 +87,7 @@ function SearchForm({ initialQuery, type, className, placeholder, communitiesOnl
         aria-activedescendant={showSuggestions && selected >= 0 ? `${listId}-${selected}` : undefined}
         onFocus={() => setOpen(true)} onKeyDown={keyDown}
         onChange={event => { setQuery(event.target.value); setOpen(true); setActiveIndex(-1); }} />
+      <img className="search-logo" src="/redditna-logo.png" alt="" aria-hidden="true" />
       {showSuggestions && <div className="search-suggestions">
         {authLoading || !current ? <p className="suggestion-status" role="status">Searching…</p>
           : current.error ? <p className="suggestion-status" role="status">Suggestions unavailable. Try a full search.</p>
@@ -124,5 +125,5 @@ export default function SearchBox({ communitiesOnly = false, className = "search
   const initialQuery = onSearchPage ? params.get("q") ?? "" : "";
   const type = !communitiesOnly && onSearchPage && params.get("type") === "users" ? "users" : "communities";
   return <SearchForm key={`${location.pathname}:${initialQuery}:${type}`} initialQuery={initialQuery} type={type}
-    className={className} communitiesOnly={communitiesOnly} placeholder={communitiesOnly ? "Search communities" : "Search communities or users"} />;
+    className={className} communitiesOnly={communitiesOnly} placeholder={communitiesOnly ? "Search communities" : "Search Redditna"} />;
 }

@@ -218,12 +218,12 @@ export default function Navbar({ onMenuClick, menuOpen }) {
 
                 {/* ==================== BRAND ==================== */}
 
-                <Link to="/" className="brand" aria-label="Team 14 home">
+                <Link to="/" className="brand" aria-label="Redditna home">
 
-                    <span className="brand-logo">T</span>
+                    <img className="brand-logo" src="/redditna-logo.png" alt="" />
 
                     <span className="brand-name">
-                        Team 14
+                        Redditna
                     </span>
 
                 </Link>

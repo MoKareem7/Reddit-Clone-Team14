@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import { getUser } from "./usersApi";
 import EditProfileForm from "./EditProfileForm";
 import UserFeed from "../feed/components/UserFeed";
+import UserComments from "../comments/UserComments";
 import "./users.css";
 
 const TABS = ["Overview", "Posts", "Comments"];
@@ -136,15 +137,10 @@ export default function ProfilePage({ layoutProps = {} }) {
           ))}
         </nav>
 
-        {/* Team 2 puts the user's posts here, Team 3 the comments */}
-        {isOwnProfile && activeTab !== "Comments" ? (
-          <UserFeed userId={profile.id} />
+        {activeTab === "Comments" ? (
+          <UserComments userId={profile.id} username={profile.username} />
         ) : (
-          <div className="profile-empty">
-            <p>
-              u/{profile.username} hasn&apos;t {activeTab === "Comments" ? "commented" : "posted"} yet
-            </p>
-          </div>
+          <UserFeed userId={profile.id} />
         )}
       </div>
 

@@ -66,12 +66,7 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-circle);
-  background-color: var(--color-brand);
-  color: #ffffff;
-  font-size: 20px;
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-  padding-bottom: 2px;
+  object-fit: cover;
 }
 
 .brand-name {
