@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { initializeChatSocket } from "./modules/chat/chat.socket.js";
 
 dotenv.config({ path: [".env.local", ".env"] });
-const port = process.env.PORT || 5000;
+const port = Number(process.env.PORT || 5000);
 
 async function startServer() {
   try {
@@ -13,7 +13,9 @@ async function startServer() {
     await connectDB();
     const server = createServer(app);
     initializeChatSocket(server);
-    server.listen(port, () => console.log(`Server running on port ${port}`));
+    server.listen(port, "0.0.0.0", () => {
+        console.log(`Server running on port ${port}`);
+    });
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exitCode = 1;

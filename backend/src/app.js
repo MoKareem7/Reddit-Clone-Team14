@@ -36,6 +36,8 @@ import {
     registerVoteRoute
 } from "./modules/votes/vote-route.js";
 
+// ==================== For deployment ====================
+import { fileURLToPath } from "node:url";
 
 // ==================== SHARED CONFIGURATION ====================
 
@@ -52,9 +54,11 @@ app.use(cookieParser());
 
 // ==================== SHARED HEALTH CHECK ====================
 
-app.get("/", (req, res) => {
-    res.send("Backend is running!");
-});
+if (process.env.NODE_ENV !== "production") {
+    app.get("/", (req, res) => {
+        res.send("Backend is running!");
+    });
+}
 
 app.get("/api/health", (req, res) => {
     res.json({
@@ -86,6 +90,30 @@ app.use("/api", feedRoutes);
 registerCommentRoutes(app);
 registerVoteRoute(app);
 
+// ==================== PRODUCTION FRONTEND ====================
+
+if (process.env.NODE_ENV === "production") {
+
+    const frontendPath = fileURLToPath(
+        new URL("../../frontend/dist/", import.meta.url)
+    );
+
+    // Unknown API endpoints must return JSON errors
+    app.use(["/api", "/socket.io"], notFound);
+
+    // Serve compiled React files
+    app.use(express.static(frontendPath));
+
+    // Return 404 for missing frontend assets
+    app.use("/assets", notFound);
+
+    // Allow React Router to handle frontend pages
+    app.get("/{*path}", (req, res) => {
+        res.sendFile("index.html", {
+            root: frontendPath
+        });
+    });
+}
 
 // ==================== SHARED ERROR HANDLING ====================
 
